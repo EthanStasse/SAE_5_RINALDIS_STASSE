@@ -27,6 +27,10 @@
                         </a>
                     @endcan
 
+                    @can('voir-mon-panier')
+                        <a href="{{ route('panier.index') }}" @class(['text-sm hover:text-green-800 dark:hover:text-green-300', 'font-semibold text-green-800 dark:text-green-400' => request()->routeIs('panier.*')])>Panier</a>
+                    @endcan
+
                                     @can('voir-audit')
                                                         @can('gerer-comptes')
                         <a href="{{ route('comptes.create') }}" @class(['text-sm hover:text-green-800 dark:hover:text-green-300', 'font-semibold text-green-800 dark:text-green-400' => request()->routeIs('comptes.*')])>Créer un compte</a>
