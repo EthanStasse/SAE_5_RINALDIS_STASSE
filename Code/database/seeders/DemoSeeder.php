@@ -2,8 +2,13 @@
 
 namespace Database\Seeders;
 
+use App\Models\BesoinPanier;
+use App\Models\Legume;
+use App\Models\LigneStock;
+use App\Models\Periode;
 use App\Models\Serre;
 use App\Models\Structure;
+use App\Models\TypePanier;
 use App\Models\User;
 use App\Support\StructureCourante;
 use Illuminate\Database\Seeder;
@@ -42,9 +47,51 @@ class DemoSeeder extends Seeder
             Serre::firstOrCreate(['structure_id' => $thaon->id, 'nom' => 'Serre nord'], ['emplacement' => 'Parcelle 1']);
             Serre::firstOrCreate(['structure_id' => $thaon->id, 'nom' => 'Serre sud'], ['emplacement' => 'Parcelle 2']);
             Serre::firstOrCreate(['structure_id' => $graine->id, 'nom' => 'Tunnel 1'], ['emplacement' => 'Entrée']);
+
+            $this->paniersThaon($thaon);
         });
 
         setPermissionsTeamId(null);
+    }
+
+    private function paniersThaon(Structure $thaon): void
+    {
+        $periode = Periode::firstOrCreate(
+            ['structure_id' => $thaon->id, 'type' => 'mois', 'debut' => '2026-12-01'],
+            ['fin' => '2026-12-31', 'tolerance_pourcent' => '10.00'],
+        );
+
+        foreach ([
+            ['Carottes', '1.80', 120],
+            ['Pommes de terre', '1.50', 150],
+            ['Courges', '2.20', 80],
+            ['Poireaux', '3.00', 60],
+        ] as [$nom, $prix, $stock]) {
+            $legume = Legume::firstOrCreate(
+                ['structure_id' => $thaon->id, 'nom' => $nom],
+                ['unite' => 'kg', 'prix_unitaire' => $prix, 'pas' => '0.100'],
+            );
+
+            LigneStock::firstOrCreate(
+                ['structure_id' => $thaon->id, 'periode_id' => $periode->id, 'legume_id' => $legume->id],
+                ['quantite' => $stock],
+            );
+        }
+
+        foreach ([
+            ['Panier simple', '13.80', 25],
+            ['Panier familial', '23.70', 15],
+        ] as [$nom, $prix, $nombre]) {
+            $type = TypePanier::firstOrCreate(
+                ['structure_id' => $thaon->id, 'nom' => $nom],
+                ['prix_cible' => $prix],
+            );
+
+            BesoinPanier::firstOrCreate(
+                ['structure_id' => $thaon->id, 'periode_id' => $periode->id, 'type_panier_id' => $type->id],
+                ['nombre_paniers' => $nombre],
+            );
+        }
     }
 
     private function compte(string $email, string $nom, Structure $structure, string $role): void
