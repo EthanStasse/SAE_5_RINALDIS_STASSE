@@ -6,6 +6,7 @@ use App\Models\Concerns\AppartientAStructure;
 use Database\Factories\PeriodeFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Periode extends Model
 {
@@ -35,5 +36,21 @@ class Periode extends Model
             'fin' => 'immutable_date',
             'tolerance_pourcent' => 'decimal:2',
         ];
+    }
+
+    /**
+     * @return HasMany<LigneStock, $this>
+     */
+    public function lignesStock(): HasMany
+    {
+        return $this->hasMany(LigneStock::class);
+    }
+
+    /**
+     * @return HasMany<BesoinPanier, $this>
+     */
+    public function besoins(): HasMany
+    {
+        return $this->hasMany(BesoinPanier::class);
     }
 }
