@@ -45,3 +45,26 @@ describe('stock total insuffisant (EF-A-11, US-A2)', function () {
             ->and($resultat->manqueCentimes)->toBe(0);
     });
 });
+
+describe('stock suffisant mais quantités inadéquates', function () {
+    it('signale 100 centimes de manque par panier et ne retourne pas de composition partielle', function () {
+        $legumes = [
+            new LegumeDisponible(id: 1, prixCentimes: 200, pasMilliemes: 1_000, stockMilliemes: 5_000),
+            new LegumeDisponible(id: 2, prixCentimes: 400, pasMilliemes: 1_000, stockMilliemes: 1_000),
+        ];
+        $types = [
+            new TypeDemande(id: 1, prixCibleCentimes: 500, nombrePaniers: 2),
+        ];
+
+        $resultat = (new ComposeurPaniers)->composer($legumes, $types, 10);
+
+        expect($resultat->reussi)->toBeFalse()
+            ->and($resultat->raisonEchec)->toBe('quantites_inadaptees')
+            ->and($resultat->manqueCentimesParType)->toBe([1 => 100])
+            ->and($resultat->manqueCentimes)->toBe(200)
+            ->and($resultat->pasParTypeEtLegume)->toBe([])
+            ->and($resultat->valeurPanierCentimes)->toBe([])
+            ->and($resultat->valeurPanierMilliemeCentimes)->toBe([])
+            ->and($resultat->stockRestantMilliemes)->toBe([1 => 5_000, 2 => 1_000]);
+    });
+});

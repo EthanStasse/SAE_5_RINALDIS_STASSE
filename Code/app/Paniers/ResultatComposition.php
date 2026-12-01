@@ -9,6 +9,7 @@ final readonly class ResultatComposition
      * @param  array<int, int>  $valeurPanierCentimes
      * @param  array<int, int>  $stockRestantMilliemes
      * @param  array<int, int>  $valeurPanierMilliemeCentimes
+     * @param  array<int, int>  $manqueCentimesParType  Manque par panier, indexé par type
      */
     public function __construct(
         public bool $reussi,
@@ -19,5 +20,6 @@ final readonly class ResultatComposition
         public array $valeurPanierMilliemeCentimes,
         public ?string $raisonEchec = null,
         public ?int $manqueCentimes = null,
+        public array $manqueCentimesParType = [],
     ) {}
 }
