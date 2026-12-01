@@ -45,24 +45,32 @@ describe('liste des périodes (A6.3)', function () {
             ->assertSee('Périodes de paniers')
             ->assertSee('2026')
             ->assertSee('/paniers/periodes/'.$this->periodeA->id)
+            ->assertSee('/panier/legumes')
+            ->assertSee('/panier/types')
             ->assertDontSee('Jardin B');
 
         $this->get('/accueil')
             ->assertOk()
             ->assertSee('Panier')
-            ->assertSee('/panier');
+            ->assertSee('/panier')
+            ->assertDontSee('/panier/legumes')
+            ->assertDontSee('/panier/types');
 
         $this->actingAs(compteDans($this->a, 'benevole'))
             ->get('/accueil')
             ->assertOk()
-            ->assertDontSee('/panier');
+            ->assertDontSee('/panier')
+            ->assertDontSee('/panier/legumes')
+            ->assertDontSee('/panier/types');
     });
 
     it('permet à l’insertion de consulter les périodes sans les créer', function () {
         $this->actingAs(compteDans($this->a, 'insertion'))
             ->get('/paniers/periodes')
             ->assertOk()
-            ->assertDontSee('Créer une période');
+            ->assertDontSee('Créer une période')
+            ->assertDontSee('Gérer les légumes')
+            ->assertDontSee('Gérer les types de paniers');
 
         agirDans($this->a, 'insertion');
 

@@ -35,28 +35,29 @@ beforeEach(function () {
 
 describe('page des types de paniers (EF-A-02)', function () {
     it('envoie un visiteur vers la connexion', function () {
-        $this->get('/paniers/types')->assertRedirect('/login');
+        $this->get('/panier/types')->assertRedirect('/login');
     });
 
-    it('montre à l’insertion les types de son Jardin, sans les boutons de gestion', function () {
+    it('refuse la page à l’insertion', function () {
         $this->actingAs(compteDans($this->a, 'insertion'))
-            ->get('/paniers/types')
-            ->assertOk()
-            ->assertSee('Panier simple')
-            ->assertDontSee('Panier familial')
-            ->assertDontSee('Ajouter un type de panier');
+            ->get('/panier/types')
+            ->assertForbidden();
     });
 
-    it('propose la gestion à l’équipe', function () {
-        $this->actingAs(compteDans($this->a, 'equipe'))
-            ->get('/paniers/types')
+    it('permet aux administrateurs et à l’équipe de gérer les types de paniers', function (string $role) {
+        $this->actingAs(compteDans($this->a, $role))
+            ->get('/panier/types')
             ->assertOk()
             ->assertSee('Ajouter un type de panier');
-    });
+    })->with([
+        'admin réseau' => 'admin-reseau',
+        'admin structure' => 'admin-structure',
+        'équipe' => 'equipe',
+    ]);
 
     it('refuse la page aux bénévoles et aux adhérents', function (string $role) {
         $this->actingAs(compteDans($this->a, $role))
-            ->get('/paniers/types')
+            ->get('/panier/types')
             ->assertForbidden();
     })->with([
         'bénévole' => 'benevole',
@@ -148,6 +149,7 @@ describe('gestion des types de paniers (EF-A-02)', function () {
 
         Livewire::test(GestionTypesPaniers::class)
             ->call('modifier', $this->typeA->id)
+            ->assertSet('prixCible', '13.80')
             ->set('prixCible', '14,00')
             ->call('enregistrer')
             ->assertHasNoErrors()
@@ -184,11 +186,10 @@ describe('gestion des types de paniers (EF-A-02)', function () {
         expect(DB::table('types_paniers')->where('id', $this->typeA->id)->exists())->toBeTrue();
     });
 
-    it('interdit à l’insertion d’appeler directement une action de gestion', function () {
+    it('interdit à l’insertion de charger directement le composant', function () {
         agirDans($this->a, 'insertion');
 
         Livewire::test(GestionTypesPaniers::class)
-            ->call('enregistrer')
             ->assertForbidden();
     });
 

@@ -27,7 +27,7 @@ class GestionLegumes extends Component
 
     public function mount(): void
     {
-        $this->authorize('voir-paniers');
+        $this->authorize('gerer-paniers');
     }
 
     public function creer(): void
@@ -45,8 +45,8 @@ class GestionLegumes extends Component
             $legume->id,
             $legume->nom,
             $legume->unite,
-            $legume->prix_unitaire,
-            $legume->pas,
+            (string) $legume->getRawOriginal('prix_unitaire'),
+            (string) $legume->getRawOriginal('pas'),
         );
     }
 

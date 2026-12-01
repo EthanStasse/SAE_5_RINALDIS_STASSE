@@ -41,8 +41,8 @@ Route::middleware('auth')->group(function () {
     Route::view('/alertes', 'alertes.index')->middleware('can:voir-serres')->name('alertes.index');
     Route::view('/serres', 'serres.index')->middleware('can:voir-serres')->name('serres.index');
     Route::view('/panier', 'paniers.periodes')->middleware('can:voir-paniers')->name('panier.index');
-    Route::view('/paniers/legumes', 'paniers.legumes')->middleware('can:voir-paniers')->name('paniers.legumes');
-    Route::view('/paniers/types', 'paniers.types')->middleware('can:voir-paniers')->name('paniers.types');
+    Route::view('/panier/legumes', 'paniers.legumes')->middleware('can:gerer-paniers')->name('panier.legumes');
+    Route::view('/panier/types', 'paniers.types')->middleware('can:gerer-paniers')->name('panier.types');
     Route::view('/paniers/periodes', 'paniers.periodes')->middleware('can:voir-paniers')->name('paniers.periodes');
     Route::get('/paniers/periodes/{periode}', [PeriodeController::class, 'show'])
         ->middleware('can:voir-paniers')

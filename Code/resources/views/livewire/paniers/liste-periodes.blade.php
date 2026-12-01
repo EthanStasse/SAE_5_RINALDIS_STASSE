@@ -3,6 +3,17 @@
         <h1 class="text-2xl font-semibold">Périodes de paniers</h1>
     </div>
 
+    @if ($peutGerer)
+        <nav class="flex flex-wrap gap-3" aria-label="Gestion des paniers">
+            <a href="{{ route('panier.legumes') }}" class="rounded-md border border-green-800 dark:border-green-500 px-4 py-2 text-sm font-medium text-green-900 dark:text-green-300 hover:bg-green-50 dark:hover:bg-green-950">
+                Gérer les légumes
+            </a>
+            <a href="{{ route('panier.types') }}" class="rounded-md border border-green-800 dark:border-green-500 px-4 py-2 text-sm font-medium text-green-900 dark:text-green-300 hover:bg-green-50 dark:hover:bg-green-950">
+                Gérer les types de paniers
+            </a>
+        </nav>
+    @endif
+
     @if ($confirmation)
         <p class="rounded-md bg-green-50 dark:bg-green-950 px-4 py-2 text-sm text-green-800 dark:text-green-400" role="status">{{ $confirmation }}</p>
     @endif

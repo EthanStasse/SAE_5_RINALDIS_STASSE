@@ -23,7 +23,7 @@ class GestionTypesPaniers extends Component
 
     public function mount(): void
     {
-        $this->authorize('voir-paniers');
+        $this->authorize('gerer-paniers');
     }
 
     public function creer(): void
@@ -37,7 +37,11 @@ class GestionTypesPaniers extends Component
         $this->authorize('gerer-paniers');
         $type = TypePanier::findOrFail($id);
 
-        $this->ouvrirFormulaire($type->id, $type->nom, $type->prix_cible);
+        $this->ouvrirFormulaire(
+            $type->id,
+            $type->nom,
+            (string) $type->getRawOriginal('prix_cible'),
+        );
     }
 
     public function enregistrer(): void

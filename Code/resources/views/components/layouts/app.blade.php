@@ -28,7 +28,7 @@
                     @endcan
 
                     @can('voir-paniers')
-                        <a href="{{ route('panier.index') }}" @class(['text-sm hover:text-green-800 dark:hover:text-green-300', 'font-semibold text-green-800 dark:text-green-400' => request()->routeIs('panier.*', 'paniers.*')])>Panier</a>
+                        <a href="{{ route('panier.index') }}" @class(['text-sm hover:text-green-800 dark:hover:text-green-300', 'font-semibold text-green-800 dark:text-green-400' => request()->routeIs('panier.index', 'paniers.periodes*')])>Panier</a>
                     @endcan
 
                                     @can('voir-audit')

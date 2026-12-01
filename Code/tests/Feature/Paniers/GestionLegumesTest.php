@@ -35,28 +35,29 @@ beforeEach(function () {
 
 describe('page des légumes (EF-A-01)', function () {
     it('envoie un visiteur vers la connexion', function () {
-        $this->get('/paniers/legumes')->assertRedirect('/login');
+        $this->get('/panier/legumes')->assertRedirect('/login');
     });
 
-    it('montre à l’insertion les légumes de son Jardin, sans les boutons de gestion', function () {
+    it('refuse la page à l’insertion', function () {
         $this->actingAs(compteDans($this->a, 'insertion'))
-            ->get('/paniers/legumes')
-            ->assertOk()
-            ->assertSee('Carottes')
-            ->assertDontSee('Tomates')
-            ->assertDontSee('Ajouter un légume');
+            ->get('/panier/legumes')
+            ->assertForbidden();
     });
 
-    it('propose la gestion à l’équipe', function () {
-        $this->actingAs(compteDans($this->a, 'equipe'))
-            ->get('/paniers/legumes')
+    it('permet aux administrateurs et à l’équipe de gérer les légumes', function (string $role) {
+        $this->actingAs(compteDans($this->a, $role))
+            ->get('/panier/legumes')
             ->assertOk()
             ->assertSee('Ajouter un légume');
-    });
+    })->with([
+        'admin réseau' => 'admin-reseau',
+        'admin structure' => 'admin-structure',
+        'équipe' => 'equipe',
+    ]);
 
     it('refuse la page aux bénévoles et aux adhérents', function (string $role) {
         $this->actingAs(compteDans($this->a, $role))
-            ->get('/paniers/legumes')
+            ->get('/panier/legumes')
             ->assertForbidden();
     })->with([
         'bénévole' => 'benevole',
@@ -175,6 +176,8 @@ describe('gestion des légumes (EF-A-01)', function () {
 
         Livewire::test(GestionLegumes::class)
             ->call('modifier', $this->legumeA->id)
+            ->assertSet('prixUnitaire', '1.80')
+            ->assertSet('pas', '0.100')
             ->set('prixUnitaire', '2,00')
             ->call('enregistrer')
             ->assertHasNoErrors()
@@ -211,11 +214,10 @@ describe('gestion des légumes (EF-A-01)', function () {
         expect(DB::table('legumes')->where('id', $this->legumeA->id)->exists())->toBeTrue();
     });
 
-    it('interdit à l’insertion d’appeler directement une action de gestion', function () {
+    it('interdit à l’insertion de charger directement le composant', function () {
         agirDans($this->a, 'insertion');
 
         Livewire::test(GestionLegumes::class)
-            ->call('enregistrer')
             ->assertForbidden();
     });
 
