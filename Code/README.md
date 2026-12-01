@@ -72,7 +72,7 @@ Mot de passe : `password`. **Uniquement en local** : ces comptes ne doivent jama
 | equipe.graine@cocagne.test | Graine de Cocagne | equipe |
 | double@cocagne.test | les deux | equipe à Thaon, benevole à Graine |
 
-La page de connexion n'existe pas encore : elle arrive avec le module D (Laravel Fortify).
+La connexion, l'activation des comptes, la récupération du mot de passe et les fonctionnalités de sécurité du module D sont disponibles. Les tests correspondants se trouvent dans `tests/Feature/Auth/`.
 
 ## Isolation entre Jardins : la règle à suivre
 
@@ -112,12 +112,10 @@ La matrice des droits est dans `database/seeders/RolesEtPermissionsSeeder.php` (
 
 ## Ce qui reste à faire sur le socle
 
-- [ ] Module D : Laravel Fortify (connexion, 2FA, réinitialisation), politique de mot de passe
-- [ ] Journal d'audit (`spatie/laravel-activitylog`), exigence EF-S-08
+- [ ] Journal d'audit des actions métier (`spatie/laravel-activitylog`), exigence EF-S-08 (distinct du journal des connexions existant)
 - [ ] Rôle administrateur réseau : écrans multi-structures avec `sansFiltre()`
-- [ ] Choix de la structure active pour un compte membre de plusieurs Jardins (EF-S-06)
+- [ ] Interface de choix de la structure active pour un compte membre de plusieurs Jardins (le middleware valide déjà la structure en session, EF-S-06)
 - [ ] Sécurité au niveau des lignes (RLS) PostgreSQL en filet de sécurité. Attention : le compte `cocagne` de Docker est superutilisateur et ignore la RLS. Il faudra un rôle applicatif dédié, non superutilisateur, avec `FORCE ROW LEVEL SECURITY`.
-- [ ] Service `scheduler` dans Docker pour les tâches planifiées (alertes de serre)
 
 ## Intégration continue
 
