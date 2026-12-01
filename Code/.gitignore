@@ -18,6 +18,11 @@
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage
+/Panier simple,
+/filtreDesactive
+/isolation
+/kg,
+/types
 /storage/*.key
 /storage/pail
 /vendor

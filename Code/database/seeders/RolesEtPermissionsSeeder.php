@@ -17,11 +17,11 @@ class RolesEtPermissionsSeeder extends Seeder
     public const MATRICE = [
         'admin-reseau' => [
             'gerer-structures', 'parametrer-structure', 'gerer-comptes', 'gerer-paniers',
-            'voir-paniers', 'voir-serres', 'gerer-seuils', 'voir-audit',
+            'voir-paniers', 'voir-mon-panier', 'voir-serres', 'gerer-seuils', 'voir-audit',
         ],
         'admin-structure' => [
             'parametrer-structure', 'gerer-comptes', 'gerer-paniers',
-            'voir-paniers', 'voir-serres', 'gerer-seuils', 'voir-audit',
+            'voir-paniers', 'voir-mon-panier', 'voir-serres', 'gerer-seuils', 'voir-audit',
         ],
         'equipe' => ['gerer-paniers', 'voir-paniers', 'voir-serres', 'gerer-seuils'],
         'insertion' => ['voir-paniers', 'voir-serres'],
