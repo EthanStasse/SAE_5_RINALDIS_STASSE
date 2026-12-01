@@ -41,6 +41,7 @@ Route::middleware('auth')->group(function () {
     Route::view('/serres', 'serres.index')->middleware('can:voir-serres')->name('serres.index');
     Route::view('/panier', 'paniers.mon-panier')->middleware('can:voir-mon-panier')->name('panier.index');
     Route::view('/paniers/legumes', 'paniers.legumes')->middleware('can:voir-paniers')->name('paniers.legumes');
+    Route::view('/paniers/types', 'paniers.types')->middleware('can:voir-paniers')->name('paniers.types');
     Route::get('/serres/{serre}', [SerreController::class, 'show'])->middleware('can:voir-serres')->name('serres.show');
     Route::get('/serres/{serre}/boitiers', [SerreController::class, 'boitiers'])
         ->middleware('can:parametrer-structure')
