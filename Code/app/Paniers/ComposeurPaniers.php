@@ -17,6 +17,35 @@ final class ComposeurPaniers
                 ?: ($a->id <=> $b->id),
         );
 
+        $stockInitialMilliemes = [];
+        $valeurStockMilliemeCentimes = 0;
+
+        foreach ($legumes as $legume) {
+            $stockInitialMilliemes[$legume->id] = $legume->stockMilliemes;
+            $valeurStockMilliemeCentimes += $legume->stockMilliemes * $legume->prixCentimes;
+        }
+
+        $valeurCibleMilliemeCentimes = 0;
+
+        foreach ($types as $type) {
+            $valeurCibleMilliemeCentimes += $type->prixCibleCentimes * $type->nombrePaniers * 1_000;
+        }
+
+        if ($valeurStockMilliemeCentimes < $valeurCibleMilliemeCentimes) {
+            $manqueMilliemeCentimes = $valeurCibleMilliemeCentimes - $valeurStockMilliemeCentimes;
+
+            return new ResultatComposition(
+                reussi: false,
+                pasParTypeEtLegume: [],
+                valeurPanierCentimes: [],
+                stockRestantMilliemes: $stockInitialMilliemes,
+                resteValeurMilliemeCentimes: $valeurStockMilliemeCentimes,
+                valeurPanierMilliemeCentimes: [],
+                raisonEchec: 'stock_total_insuffisant',
+                manqueCentimes: intdiv($manqueMilliemeCentimes + 999, 1_000),
+            );
+        }
+
         $pasDisponibles = [];
 
         foreach ($legumes as $legume) {
@@ -25,6 +54,8 @@ final class ComposeurPaniers
 
         $pasParTypeEtLegume = [];
         $valeurPanierMilliemeCentimes = [];
+        $manqueCentimesParType = [];
+        $manqueCentimes = 0;
         $reussi = true;
 
         foreach ($types as $type) {
@@ -74,6 +105,26 @@ final class ComposeurPaniers
             }
 
             $valeurPanierMilliemeCentimes[$type->id] = $valeur;
+
+            if ($valeur < $cibleMilliemeCentimes) {
+                $manqueMilliemeCentimes = $cibleMilliemeCentimes - $valeur;
+                $manqueCentimesParType[$type->id] = intdiv($manqueMilliemeCentimes + 999, 1_000);
+                $manqueCentimes += $manqueCentimesParType[$type->id] * $type->nombrePaniers;
+            }
+        }
+
+        if (! $reussi) {
+            return new ResultatComposition(
+                reussi: false,
+                pasParTypeEtLegume: [],
+                valeurPanierCentimes: [],
+                stockRestantMilliemes: $stockInitialMilliemes,
+                resteValeurMilliemeCentimes: $valeurStockMilliemeCentimes,
+                valeurPanierMilliemeCentimes: [],
+                raisonEchec: 'quantites_inadaptees',
+                manqueCentimes: $manqueCentimes,
+                manqueCentimesParType: $manqueCentimesParType,
+            );
         }
 
         $stockRestantMilliemes = [];
@@ -101,6 +152,8 @@ final class ComposeurPaniers
             stockRestantMilliemes: $stockRestantMilliemes,
             resteValeurMilliemeCentimes: $resteValeurMilliemeCentimes,
             valeurPanierMilliemeCentimes: $valeurPanierMilliemeCentimes,
+            raisonEchec: null,
+            manqueCentimes: 0,
         );
     }
 }
