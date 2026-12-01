@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCD Cocagne</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sobre, technique, un dossier de conception remis à un enseignant.
+   IDEA: une planche de modélisation Merise, comme tracée sur papier calque.
+   PICTURE: le MCD complet, entités en cadres, associations en ovales, cardinalités.
+   COLOUR and TYPE: glace #dff1f7, encre #06222e, rose #ff2e7e pour le « prévu » ; Space Grotesk + Inter.
+   LAYOUT: titre court, la planche en pleine largeur, puis légende, règles de gestion et choix. */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--soft:light-dark(#3d5a66,#9cc3d1);--card:light-dark(#ffffff,#0c3241);--line:light-dark(#06222e,#cfe6ee);--acc:#ff2e7e;--rule:light-dark(#b9d9e4,#1d4a5a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:24px;margin-bottom:12px}
+.lead{color:var(--soft);max-width:68ch;margin:12px 0 0}
+.meta{font-size:14px;color:var(--soft);margin-top:8px}
+.plan{background:var(--card);border-block:1px solid var(--rule);padding:16px 0}
+.scroll{overflow-x:auto}
+#mcd{display:block;width:max(100%,1180px);height:auto;margin:0 auto}
+.hint{font-size:13px;color:var(--soft);text-align:center;margin:8px 16px 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:32px 48px}
+ol,ul{padding-inline-start:1.3em;margin:0}li{margin:6px 0;max-width:70ch}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}th{font-weight:600}
+code{font-size:.9em;overflow-wrap:anywhere}pre{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:12px 14px;overflow-x:auto;font-size:14px}pre code{overflow-wrap:normal}
+.k{display:inline-block;width:28px;height:0;border-top:2px solid var(--line);vertical-align:middle;margin-inline-end:8px}.k.p{border-top:2px dashed var(--acc)}
+.todo li::marker{color:var(--acc)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>MCD de la base de données Cocagne</h1>
+<p class="meta">SAÉ 5 · RINALDIS Damien, STASSE Ethan · modèle conceptuel Merise · version provisoire du 1er décembre 2026</p>
+<p class="lead">14 entités et 18 associations, en quatre blocs : le socle (Jardins, comptes, rôles), la sécurité, la serre connectée et les paniers. Les éléments en pointillés roses sont prévus pour le module paniers et pas encore créés dans le dépôt.</p>
+</div></header>
+
+<section class="plan" aria-label="Modèle conceptuel de données">
+<div class="scroll"><svg id="mcd" viewBox="0 0 1760 1080" role="img" aria-label="MCD : entités Structure, Utilisateur, Rôle, Permission, Connexion, Serre, Boîtier, Mesure, Seuil, Alerte, Légume, Type de panier, Période et Composition, reliées par 18 associations"></svg></div>
+</section>
+
+<section class="band"><div class="wrap">
+<div>
+<h2>Lecture</h2>
+<p><span class="k"></span>existe dans le dépôt (migrations au 1er décembre)<br><span class="k p"></span>prévu pour le module paniers</p>
+<p>Identifiant souligné. Cardinalités min,max lues depuis l'entité : « 0,n » côté STRUCTURE et « 1,1 » côté SERRE signifient qu'un Jardin abrite zéro ou plusieurs serres, et qu'une serre appartient à un et un seul Jardin.</p>
+<p>Les attributs dans un ovale sont portés par l'association (par exemple la quantité stockée d'un légume pour une période).</p>
+<p>Hors MCD : les tables techniques de Laravel (sessions, cache, files d'attente, jetons de réinitialisation, clés d'accès), qui ne portent aucune règle métier.</p>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Pourquoi ces choix</h2>
+<table class="stack">
+<thead><tr><th>Choix</th><th>Pourquoi</th><th>Écarté</th></tr></thead>
+<tbody>
+<tr><td><strong>Une seule base pour tous les Jardins</strong>, STRUCTURE au centre</td><td>Le réseau compte environ 100 Jardins : une seule installation à mettre à jour, et des statistiques nationales possibles. Demande du client : logiciel centralisé.</td><td>Une base par Jardin : 100 bases à migrer, aucune vue d'ensemble.</td></tr>
+<tr><td><strong>Clés étrangères composites</strong> <code>(serre_id, structure_id)</code> dans le MLD</td><td>C'est PostgreSQL lui-même qui refuse de relier une mesure à la serre d'un autre Jardin, même si le code PHP a un bug.</td><td>Une clé simple et un contrôle uniquement dans l'application.</td></tr>
+<tr><td><strong>AFFECTER ternaire</strong> (utilisateur, rôle, Jardin)</td><td>Le client veut un compte unique par personne (CDC §11), mais les droits dépendent du Jardin : équipe à Thaon, bénévole ailleurs.</td><td>Un rôle global posé sur l'utilisateur.</td></tr>
+<tr><td><strong>RÔLE et PERMISSION séparés</strong></td><td>La matrice des droits se modifie dans les données, sans toucher au code.</td><td>Une colonne « rôle » testée partout dans le code.</td></tr>
+<tr><td><strong>CONNEXION reliée en 0,1</strong></td><td>On journalise aussi les essais sur une adresse inconnue (détection d'attaque), sans enregistrer l'adresse saisie ni le mot de passe (RGPD).</td><td>Ne journaliser que les comptes existants.</td></tr>
+<tr><td><strong>Mots de passe, jetons et secret 2FA</strong> stockés hachés ou chiffrés</td><td>Une fuite de la base ne donne accès à aucun compte ni à aucun boîtier.</td><td>Stockage en clair.</td></tr>
+<tr><td><strong>MESURE reliée à BOÎTIER et à SERRE</strong> (ENVOYER et CONCERNER)</td><td>Si un boîtier change de serre, l'historique des mesures reste attaché à la bonne serre.</td><td>Retrouver la serre seulement par le boîtier.</td></tr>
+<tr><td><strong>uuid</strong> dans MESURE</td><td>La passerelle renvoie une mesure si le réseau coupe : l'uuid unique empêche les doublons.</td><td>Accepter les doublons et les filtrer après.</td></tr>
+<tr><td><strong>SEUIL en entité</strong>, cardinalité 0,3</td><td>Un seuil par grandeur et par serre ; on peut ajouter une grandeur sans changer la structure, et la base vérifie minimum &lt; maximum.</td><td>Six colonnes min et max dans SERRE.</td></tr>
+<tr><td><strong>ALERTE en entité</strong> avec début et fin</td><td>On garde l'historique, et on n'ouvre pas une deuxième alerte tant que la première est en cours. Le lien 0,1 vers BOÎTIER sert à l'alerte « capteur muet ».</td><td>Un simple drapeau « en alerte » sur la serre.</td></tr>
+<tr><td><strong>LÉGUME avec prix et pas</strong>, en decimal</td><td>Le pas (0,1 kg, 1 botte) permet à l'algorithme de calculer en nombres entiers ; decimal évite les erreurs d'arrondi sur l'argent.</td><td>Des prix en float.</td></tr>
+<tr><td><strong>PÉRIODE en entité</strong></td><td>Chaque Jardin choisit la semaine ou le mois, et on garde l'historique des stocks.</td><td>Une date posée directement sur le stock.</td></tr>
+<tr><td><strong>STOCKER et PRÉVOIR porteuses</strong></td><td>La quantité n'appartient ni au légume ni à la période, mais au couple des deux.</td><td>Une quantité dans LÉGUME, écrasée à chaque période.</td></tr>
+<tr><td><strong>COMPOSITION distincte de PÉRIODE</strong>, CONTENIR ternaire</td><td>On peut calculer plusieurs propositions et n'en valider qu'une ; la quantité dépend du trio composition, type de panier, légume.</td><td>Une seule composition écrasée à chaque calcul.</td></tr>
+<tr><td><strong>VALIDER</strong> relié à UTILISATEUR</td><td>Traçabilité : on sait qui a validé, et quand, une composition qui ne peut plus changer.</td><td>Une simple case « validée ».</td></tr>
+</tbody>
+</table>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>PostgreSQL plutôt que MariaDB</h2>
+<p class="lead" style="margin:0 0 14px">Le MCD serait le même avec MariaDB : il ne dépend pas du SGBD. Ce qui change, c'est le MLD et la base physique.</p>
+<table class="stack">
+<thead><tr><th>Besoin de notre base</th><th>PostgreSQL</th><th>MariaDB</th></tr></thead>
+<tbody>
+<tr><td>Clés étrangères composites (isolation des Jardins)</td><td>Oui</td><td>Oui (InnoDB)</td></tr>
+<tr><td>Contraintes CHECK (prix &gt; 0, minimum &lt; maximum)</td><td>Oui</td><td>Oui, depuis la version 10.2</td></tr>
+<tr><td>Une seule alerte ouverte par cause (index unique partiel <code>WHERE fin_le IS NULL</code>)</td><td>Oui</td><td>Non : contournement par colonne calculée</td></tr>
+<tr><td>Dates des capteurs avec fuseau (<code>timestamptz</code>)</td><td>Oui</td><td>Non : <code>TIMESTAMP</code> limité à 2038, ou <code>DATETIME</code> sans fuseau</td></tr>
+<tr><td>Type <code>uuid</code></td><td>Natif</td><td>Depuis la version 10.7, sinon <code>CHAR(36)</code></td></tr>
+<tr><td>Sécurité au niveau des lignes (RLS), filet de sécurité prévu</td><td>Oui</td><td>Non</td></tr>
+<tr><td>Compatible Laravel</td><td>Oui</td><td>Oui</td></tr>
+</tbody>
+</table>
+<p>MariaDB aurait fonctionné, avec plus de contournements. PostgreSQL protège mieux le multi-Jardins et gère proprement les dates des mesures.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Poids de la base</h2>
+<p class="lead" style="margin:0 0 14px">Presque tout le volume vient de MESURE : environ 250 octets par mesure avec ses index (110 pour la ligne, 140 pour les trois index). Les autres tables restent à quelques mégaoctets. Estimation, avec une mesure toutes les 5 minutes ; MariaDB serait du même ordre.</p>
+<table class="stack">
+<thead><tr><th>Hypothèse</th><th style="text-align:right">Mesures par an</th><th style="text-align:right">Poids par an</th></tr></thead>
+<tbody>
+<tr><td>Prototype : 1 boîtier</td><td style="text-align:right;white-space:nowrap">≈ 105 000</td><td style="text-align:right;white-space:nowrap">≈ 25 Mo</td></tr>
+<tr><td>100 Jardins, 1 boîtier chacun</td><td style="text-align:right;white-space:nowrap">≈ 10,5 millions</td><td style="text-align:right;white-space:nowrap">≈ 2,5 Go</td></tr>
+<tr><td>100 Jardins, 10 boîtiers chacun (dimensionnement du cahier des charges)</td><td style="text-align:right;white-space:nowrap">≈ 105 millions</td><td style="text-align:right;white-space:nowrap">≈ 25 Go</td></tr>
+</tbody>
+</table>
+<p>Pour limiter la croissance, il est prévu (EF-C-13) de remplacer les mesures de plus de 12 mois par des moyennes horaires : 12 fois moins de lignes d'historique. Poids réel de chaque table :</p>
+<pre><code>SELECT relname AS table, pg_size_pretty(pg_total_relation_size(relid)) AS poids
+FROM pg_catalog.pg_statio_user_tables ORDER BY pg_total_relation_size(relid) DESC;</code></pre>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Règles de gestion</h2>
+<div class="cols">
+<ol>
+<li>Un Jardin (structure) abrite zéro ou plusieurs serres ; une serre appartient à un seul Jardin.</li>
+<li>Un utilisateur a zéro ou plusieurs rôles, chacun dans un Jardin donné. Un rôle regroupe des permissions.</li>
+<li>Chaque tentative de connexion est journalisée ; elle concerne au plus un utilisateur (aucun si l'adresse saisie est inconnue). Le journal est purgé après 12 mois.</li>
+<li>Un boîtier capteur équipe une seule serre ; une serre peut avoir plusieurs boîtiers.</li>
+<li>Une mesure est envoyée par un seul boîtier et concerne une seule serre ; elle n'est jamais enregistrée deux fois (identifiant <code>uuid</code> unique par boîtier).</li>
+<li>Une serre a au plus un seuil par grandeur (température, humidité, luminosité), d'où la cardinalité 0,3 ; le minimum est inférieur au maximum.</li>
+<li>Une alerte est déclenchée pour une serre ; une alerte « capteur muet » est en plus signalée par un boîtier.</li>
+</ol>
+<ol start="8">
+<li>Un Jardin cultive ses propres légumes et propose ses propres types de paniers ; leurs noms sont uniques dans un Jardin, et leurs prix sont strictement positifs.</li>
+<li>Pour une période (semaine ou mois), le Jardin saisit la quantité stockée de chaque légume et le nombre de paniers prévus par type.</li>
+<li>Une période produit une ou plusieurs compositions, dont une seule peut être validée.</li>
+<li>Une composition contient, pour chaque type de panier, une quantité de chaque légume par panier.</li>
+<li>Une composition validée est figée et garde son auteur et sa date de validation.</li>
+</ol>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Passage au MLD</h2>
+<table class="stack">
+<thead><tr><th>Cas</th><th>Exemple</th><th>Traduction</th></tr></thead>
+<tbody>
+<tr><td>Association 1,1 – 0,n</td><td>ABRITER, ÉQUIPER, ENVOYER</td><td>Clé étrangère côté 1,1 : <code>serres.structure_id</code>, <code>mesures(boitier_id, structure_id)</code></td></tr>
+<tr><td>Association 0,1 – 0,n</td><td>JOURNALISER, SIGNALER, VALIDER</td><td>Clé étrangère qui accepte NULL : <code>journal_connexions.user_id</code>, <code>alertes.boitier_id</code></td></tr>
+<tr><td>Association 0,n – 0,n porteuse</td><td>STOCKER, PRÉVOIR</td><td>Table dédiée : <code>lignes_stock</code>, <code>besoins_paniers</code></td></tr>
+<tr><td>Association ternaire</td><td>AFFECTER, CONTENIR</td><td>Table à trois clés : <code>model_has_roles</code>, <code>lignes_composition</code></td></tr>
+</tbody>
+</table>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>À compléter pour la version définitive</h2>
+<ul class="todo">
+<li>Créer les tables des éléments en pointillés, puis repasser le MCD en trait plein.</li>
+<li>Ajouter le dictionnaire des données (type, taille, contrainte de chaque attribut).</li>
+<li>Joindre le MLD et le diagramme généré depuis PostgreSQL, pour montrer qu'ils correspondent.</li>
+</ul>
+</div></section>
+
+<script>
+{
+const E=[
+{id:'permission',n:'PERMISSION',x:20,y:40,w:180,a:['id_permission','libelle']},
+{id:'role',n:'RÔLE',x:20,y:240,w:180,a:['id_role','libelle']},
+{id:'user',n:'UTILISATEUR',x:250,y:420,w:210,a:['id_utilisateur','nom','email','mot_de_passe_hache','secret_double_auth','actif','derniere_connexion']},
+{id:'cnx',n:'CONNEXION',x:20,y:760,w:180,a:['id_connexion','evenement','adresse_ip','date']},
+{id:'structure',n:'STRUCTURE',x:790,y:30,w:220,a:['id_structure','nom_commercial','raison_sociale','siret','email','telephone','assujettie_tva','actif']},
+{id:'serre',n:'SERRE',x:560,y:330,w:210,a:['id_serre','nom','emplacement']},
+{id:'boitier',n:'BOÎTIER',x:560,y:550,w:210,a:['id_boitier','nom','jeton_hache','jeton_prefixe','derniere_communication','revoque_le']},
+{id:'mesure',n:'MESURE',x:560,y:820,w:210,a:['id_mesure','uuid','mesure_le','temperature','humidite','luminosite','recu_le']},
+{id:'seuil',n:'SEUIL',x:890,y:330,w:200,a:['id_seuil','grandeur','minimum','maximum']},
+{id:'alerte',n:'ALERTE',x:890,y:560,w:200,a:['id_alerte','type','grandeur','valeur','message','debut_le','fin_le','notifiee_le']},
+{id:'legume',n:'LÉGUME',x:1160,y:330,w:210,a:['id_legume','nom','unite','prix_unitaire','pas']},
+{id:'periode',n:'PÉRIODE',x:1520,y:330,w:210,a:['id_periode','type','date_debut','date_fin'],p:1},
+{id:'type',n:'TYPE_PANIER',x:1160,y:700,w:210,a:['id_type_panier','nom','prix_cible']},
+{id:'compo',n:'COMPOSITION',x:1520,y:700,w:210,a:['id_composition','statut','methode','reste_valeur','validee_le'],p:1}];
+/* Association : nom, centre, largeur, attribut porté, prévu, liens [points depuis l'entité..., cardinalité]. */
+const A=[
+{n:'ACCORDER',x:110,y:178,w:110,l:[[[110,118]],'0,n'],m:[[[110,240]],'0,n']},
+{n:'AFFECTER',x:430,y:300,w:110,l:[[[200,279]],'0,n'],m:[[[380,420]],'0,n'],o:[[[790,123]],'0,n']},
+{n:'JOURNALISER',x:150,y:680,w:128,l:[[[250,572]],'0,n'],m:[[[110,760]],'0,1']},
+{n:'ABRITER',x:700,y:272,w:100,l:[[[830,216]],'0,n'],m:[[[665,330]],'1,1']},
+{n:'ÉQUIPER',x:665,y:490,w:100,l:[[[665,426]],'0,n'],m:[[[665,550]],'1,1']},
+{n:'ENVOYER',x:665,y:760,w:100,l:[[[665,700]],'0,n'],m:[[[665,820]],'1,1']},
+{n:'CONCERNER',x:505,y:640,w:104,l:[[[560,390],[505,390]],'0,n'],m:[[[560,900],[505,900]],'1,1']},
+{n:'RÉGLER',x:830,y:385,w:92,l:[[[770,385]],'0,3'],m:[[[890,385]],'1,1']},
+{n:'DÉCLENCHER',x:830,y:505,w:112,l:[[[745,426]],'0,n'],m:[[[930,560]],'1,1']},
+{n:'SIGNALER',x:830,y:650,w:96,l:[[[770,650]],'0,n'],m:[[[890,650]],'0,1']},
+{n:'CULTIVER',x:1265,y:250,w:100,l:[[[1010,110]],'0,n'],m:[[[1265,330]],'1,1']},
+{n:'PROPOSER',x:1140,y:630,w:92,l:[[[1010,190],[1140,190]],'0,n'],m:[[[1190,700]],'1,1']},
+{n:'PLANIFIER',x:1625,y:230,w:104,p:1,l:[[[1010,58]],'0,n'],m:[[[1625,330]],'1,1']},
+{n:'STOCKER',x:1445,y:395,w:104,t:'quantite',p:1,l:[[[1370,395]],'0,n'],m:[[[1520,395]],'0,n']},
+{n:'PRÉVOIR',x:1470,y:580,w:124,t:'nombre_paniers',p:1,l:[[[1545,444]],'0,n'],m:[[[1370,720]],'0,n']},
+{n:'PRODUIRE',x:1640,y:580,w:100,p:1,l:[[[1640,444]],'0,n'],m:[[[1640,700]],'1,1']},
+{n:'CONTENIR',x:1445,y:930,w:156,t:'quantite_par_panier',p:1,l:[[[1625,832]],'0,n'],m:[[[1265,796]],'0,n'],o:[[[1370,445],[1395,445],[1395,930]],'0,n']},
+{n:'VALIDER',x:1000,y:1040,w:100,p:1,l:[[[1700,832],[1700,1040]],'0,1'],m:[[[355,588],[355,1040]],'0,n']}];
+const H=e=>36+18*e.a.length+8,acc='var(--acc)',ink='var(--line)';
+let lines='',cards='',ovals='',boxes='';
+for(const s of A){
+  for(const k of ['l','m','o']){
+    if(!s[k])continue;
+    const pts=[...s[k][0],[s.x,s.y]],p0=pts[0],p1=pts[1];
+    lines+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${s.p?acc:ink}" stroke-width="1.4" ${s.p?'stroke-dasharray="6 5"':'stroke-opacity=".75"'}/>`;
+    const dx=p1[0]-p0[0],dy=p1[1]-p0[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+    const g=Math.min(24,L*.24),dans=(x,y)=>E.some(e=>x>e.x-4&&x<e.x+e.w+4&&y>e.y-6&&y<e.y+H(e)+10);
+    let cx=p0[0]+ux*g-uy*13,cy=p0[1]+uy*g+ux*13+4;
+    if(dans(cx,cy-4)){cx=p0[0]+ux*g+uy*13;cy=p0[1]+uy*g-ux*13+4}
+    if(dans(cx,cy-4)){cx=p0[0]+ux*(g+14);cy=p0[1]+uy*(g+14)+4}
+    cards+=`<text x="${cx.toFixed(0)}" y="${cy.toFixed(0)}" text-anchor="middle" font-size="12.5" font-weight="600" fill="${s.p?acc:'var(--ink)'}">${s[k][1]}</text>`;
+  }
+  const ry=s.t?24:18;
+  ovals+=`<ellipse cx="${s.x}" cy="${s.y}" rx="${s.w/2}" ry="${ry}" fill="var(--card)" stroke="${s.p?acc:ink}" stroke-width="1.4" ${s.p?'stroke-dasharray="6 5"':''}/>`
+   +`<text x="${s.x}" y="${s.y+(s.t?-3:4)}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">${s.n}</text>`
+   +(s.t?`<text x="${s.x}" y="${s.y+13}" text-anchor="middle" font-size="11.5" font-style="italic" fill="var(--soft)">${s.t}</text>`:'');
+}
+for(const e of E){
+  const h=H(e),c=e.p?acc:ink;
+  boxes+=`<g><rect x="${e.x}" y="${e.y}" width="${e.w}" height="${h}" rx="6" fill="var(--card)" stroke="${c}" stroke-width="1.5" ${e.p?'stroke-dasharray="6 5"':''}/>`
+   +`<line x1="${e.x}" x2="${e.x+e.w}" y1="${e.y+28}" y2="${e.y+28}" stroke="${c}" stroke-opacity=".6" ${e.p?'stroke-dasharray="6 5"':''}/>`
+   +`<text x="${e.x+e.w/2}" y="${e.y+19}" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-size="14" font-weight="600" fill="var(--ink)">${e.n}</text>`
+   +e.a.map((t,i)=>`<text class="${i?'':'idf'}" x="${e.x+12}" y="${e.y+48+18*i}" font-size="12.5" fill="var(--ink)">${t}</text>`).join('')+'</g>';
+}
+const svg=document.getElementById('mcd');
+svg.setAttribute('font-family','Inter, system-ui, sans-serif');
+svg.innerHTML=lines+ovals+boxes+cards;
+const souligner=()=>{
+  svg.querySelectorAll('.souligne').forEach(n=>n.remove());
+  for(const t of svg.querySelectorAll('text.idf')){
+    let w=0;try{w=t.getComputedTextLength()}catch(_){w=t.textContent.length*7}
+    const x=+t.getAttribute('x'),y=+t.getAttribute('y')+3;
+    const l=document.createElementNS('http://www.w3.org/2000/svg','line');
+    l.setAttribute('class','souligne');l.setAttribute('x1',x);l.setAttribute('x2',x+w);l.setAttribute('y1',y);l.setAttribute('y2',y);
+    l.setAttribute('stroke','var(--ink)');l.setAttribute('stroke-width','1');svg.appendChild(l);
+  }
+};
+souligner();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(souligner);
+}
+</script>
+</body>
+</html>
