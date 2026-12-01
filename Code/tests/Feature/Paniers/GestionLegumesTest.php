@@ -235,6 +235,9 @@ describe('gestion des légumes (EF-A-01)', function () {
         Livewire::test(GestionLegumes::class)
             ->set('legumeEnCours', $this->legumeB->id)
             ->set('nom', 'Piraté')
+            ->set('unite', 'kg')
+            ->set('prixUnitaire', '1.80')
+            ->set('pas', '0.100')
             ->call('enregistrer')
             ->assertNotFound();
 
