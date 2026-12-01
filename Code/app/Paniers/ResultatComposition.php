@@ -17,5 +17,7 @@ final readonly class ResultatComposition
         public array $stockRestantMilliemes,
         public int $resteValeurMilliemeCentimes,
         public array $valeurPanierMilliemeCentimes,
+        public ?string $raisonEchec = null,
+        public ?int $manqueCentimes = null,
     ) {}
 }

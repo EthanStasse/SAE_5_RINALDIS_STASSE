@@ -17,6 +17,39 @@ final class ComposeurPaniers
                 ?: ($a->id <=> $b->id),
         );
 
+        $valeurStockMilliemeCentimes = 0;
+
+        foreach ($legumes as $legume) {
+            $valeurStockMilliemeCentimes += $legume->stockMilliemes * $legume->prixCentimes;
+        }
+
+        $valeurCibleMilliemeCentimes = 0;
+
+        foreach ($types as $type) {
+            $valeurCibleMilliemeCentimes += $type->prixCibleCentimes * $type->nombrePaniers * 1_000;
+        }
+
+        if ($valeurStockMilliemeCentimes < $valeurCibleMilliemeCentimes) {
+            $stockRestantMilliemes = [];
+
+            foreach ($legumes as $legume) {
+                $stockRestantMilliemes[$legume->id] = $legume->stockMilliemes;
+            }
+
+            $manqueMilliemeCentimes = $valeurCibleMilliemeCentimes - $valeurStockMilliemeCentimes;
+
+            return new ResultatComposition(
+                reussi: false,
+                pasParTypeEtLegume: [],
+                valeurPanierCentimes: [],
+                stockRestantMilliemes: $stockRestantMilliemes,
+                resteValeurMilliemeCentimes: $valeurStockMilliemeCentimes,
+                valeurPanierMilliemeCentimes: [],
+                raisonEchec: 'stock_total_insuffisant',
+                manqueCentimes: intdiv($manqueMilliemeCentimes + 999, 1_000),
+            );
+        }
+
         $pasDisponibles = [];
 
         foreach ($legumes as $legume) {
@@ -101,6 +134,8 @@ final class ComposeurPaniers
             stockRestantMilliemes: $stockRestantMilliemes,
             resteValeurMilliemeCentimes: $resteValeurMilliemeCentimes,
             valeurPanierMilliemeCentimes: $valeurPanierMilliemeCentimes,
+            raisonEchec: null,
+            manqueCentimes: $reussi ? 0 : null,
         );
     }
 }
