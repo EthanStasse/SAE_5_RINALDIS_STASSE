@@ -3,6 +3,7 @@
 namespace App\Livewire\Paniers;
 
 use App\Models\BesoinPanier;
+use App\Models\Composition;
 use App\Models\Legume;
 use App\Models\LigneStock;
 use App\Models\Periode;
@@ -11,6 +12,7 @@ use App\Paniers\ComposeurPaniers;
 use App\Paniers\FormateurMontant;
 use App\Paniers\LegumeDisponible;
 use App\Paniers\TypeDemande;
+use App\Paniers\ValiderComposition;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -44,11 +46,16 @@ class PagePeriode extends Component
 
     public ?string $confirmation = null;
 
+    public bool $estValidee = false;
+
     public function mount(int $periodeId): void
     {
         $this->authorize('voir-paniers');
         $this->periodeId = $periodeId;
         $this->periode();
+        $this->estValidee = Composition::where('periode_id', $periodeId)
+            ->whereNotNull('valide_le')
+            ->exists();
 
         foreach (Legume::orderBy('nom')->get() as $legume) {
             $stock = LigneStock::where('periode_id', $this->periodeId)
@@ -68,6 +75,7 @@ class PagePeriode extends Component
     public function enregistrerDonnees(): void
     {
         $this->authorize('gerer-paniers');
+        abort_if($this->estValidee, 403);
         foreach ($this->quantitesStock as $id => $quantite) {
             $this->quantitesStock[$id] = str_replace(',', '.', trim((string) $quantite));
         }
@@ -119,6 +127,7 @@ class PagePeriode extends Component
     public function calculer(): void
     {
         $this->authorize('gerer-paniers');
+        abort_if($this->estValidee, 403);
         $periode = $this->periode();
         $lignesStock = LigneStock::with('legume')
             ->where('periode_id', $periode->id)
@@ -229,6 +238,18 @@ class PagePeriode extends Component
             'reste' => $reste,
             'valeurReste' => $this->formaterMontant(intdiv($composition->resteValeurMilliemeCentimes + 500, 1_000)),
         ];
+    }
+
+    public function valider(): void
+    {
+        $this->authorize('gerer-paniers');
+        abort_if($this->estValidee, 403);
+
+        app(ValiderComposition::class)->valider($this->periode(), auth()->user());
+
+        $this->estValidee = true;
+        $this->confirmation = 'La composition a été validée.';
+        $this->resultat = null;
     }
 
     /**

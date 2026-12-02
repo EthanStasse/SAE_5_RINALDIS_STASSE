@@ -14,6 +14,12 @@
         </nav>
     @endif
 
+    @can('voir-paniers')
+        <a href="{{ route('paniers.historique') }}" class="text-sm text-green-800 dark:text-green-400 underline hover:text-green-950 dark:hover:text-green-300">
+            Voir l’historique des compositions
+        </a>
+    @endcan
+
     @if ($confirmation)
         <p class="rounded-md bg-green-50 dark:bg-green-950 px-4 py-2 text-sm text-green-800 dark:text-green-400" role="status">{{ $confirmation }}</p>
     @endif
