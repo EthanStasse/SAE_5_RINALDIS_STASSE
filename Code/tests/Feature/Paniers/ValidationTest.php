@@ -2,11 +2,9 @@
 
 use App\Exceptions\CompositionValideeException;
 use App\Livewire\Paniers\PagePeriode;
-use App\Models\BesoinPanier;
 use App\Models\Composition;
 use App\Models\Legume;
 use App\Models\LigneComposition;
-use App\Models\LigneStock;
 use App\Models\Periode;
 use App\Models\Structure;
 use App\Models\TypePanier;
@@ -30,8 +28,8 @@ beforeEach(function () {
         ->sansFiltre(fn () => [
             Periode::factory()->create([
                 'structure_id' => $this->a->id,
-                'debut' => '2026-12-01',
-                'fin' => '2026-12-31',
+                'debut' => '2026-11-01',
+                'fin' => '2026-11-30',
                 'tolerance_pourcent' => '10.00',
             ]),
             Periode::factory()->create([
@@ -119,8 +117,12 @@ describe('validation des compositions (EF-A-13, US-A3)', function () {
                 'types' => [[
                     'nom' => 'Résultat falsifié',
                     'valeur' => '999,99 €',
+                    'prixCible' => '10,00 €',
+                    'ecart' => '+989,99 €',
                     'legumes' => [],
                 ]],
+                'reste' => [],
+                'valeurReste' => '0,00 €',
             ])
             ->call('valider')
             ->assertSet('confirmation', 'La composition a été validée.');
@@ -138,7 +140,10 @@ describe('validation des compositions (EF-A-13, US-A3)', function () {
 
         expect(DB::table('compositions')->where('periode_id', $this->periodeA->id)->count())->toBe(2);
 
-        DB::table('compositions')->where('periode_id', $this->periodeA->id)->update([
+        $draftId = DB::table('compositions')
+            ->where('periode_id', $this->periodeA->id)
+            ->value('id');
+        DB::table('compositions')->where('id', $draftId)->update([
             'valide_le' => now(),
             'valide_par' => compteDans($this->a, 'equipe')->id,
         ]);

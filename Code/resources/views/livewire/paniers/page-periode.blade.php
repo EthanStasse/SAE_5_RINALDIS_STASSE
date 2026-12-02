@@ -8,6 +8,12 @@
         <p class="rounded-md bg-green-50 dark:bg-green-950 px-4 py-2 text-sm text-green-800 dark:text-green-400" role="status">{{ $confirmation }}</p>
     @endif
 
+    @if ($estValidee)
+        <p class="rounded-md bg-green-50 dark:bg-green-950 px-4 py-3 text-sm text-green-800 dark:text-green-400" role="status">
+            Composition validée
+        </p>
+    @endif
+
     <form wire:submit="enregistrerDonnees" class="space-y-6">
         <section class="space-y-3">
             <h2 class="text-lg font-semibold">Stock disponible</h2>
@@ -31,7 +37,7 @@
                                     <td class="px-4 py-2">{{ str_replace('.', ',', $legume->prix_unitaire) }} €</td>
                                     <td class="px-4 py-2">{{ str_replace('.', ',', $legume->pas) }} {{ $legume->unite }}</td>
                                     <td class="px-4 py-2">
-                                        @if ($peutGerer)
+                                        @if ($peutGerer && ! $estValidee)
                                             <label class="sr-only" for="stock-{{ $legume->id }}">Stock de {{ $legume->nom }}</label>
                                             <input id="stock-{{ $legume->id }}" type="text" inputmode="decimal" wire:model="quantitesStock.{{ $legume->id }}" aria-describedby="erreur-stock-{{ $legume->id }}"
                                                    class="w-32 rounded-md border border-stone-300 dark:border-stone-600 dark:bg-stone-800 px-3 py-1.5 focus:border-green-700 focus:outline-none focus:ring-1 focus:ring-green-700">
@@ -71,7 +77,7 @@
                                     <th scope="row" class="px-4 py-2 font-medium">{{ $type->nom }}</th>
                                     <td class="px-4 py-2">{{ str_replace('.', ',', $type->prix_cible) }} €</td>
                                     <td class="px-4 py-2">
-                                        @if ($peutGerer)
+                                        @if ($peutGerer && ! $estValidee)
                                             <label class="sr-only" for="besoin-{{ $type->id }}">Nombre de {{ $type->nom }}</label>
                                             <input id="besoin-{{ $type->id }}" type="number" min="0" step="1" wire:model="nombrePaniers.{{ $type->id }}" aria-describedby="erreur-besoin-{{ $type->id }}"
                                                    class="w-32 rounded-md border border-stone-300 dark:border-stone-600 dark:bg-stone-800 px-3 py-1.5 focus:border-green-700 focus:outline-none focus:ring-1 focus:ring-green-700">
@@ -90,13 +96,16 @@
             @endif
         </section>
 
-        @if ($peutGerer)
+        @if ($peutGerer && ! $estValidee)
             <div class="flex flex-wrap gap-3">
                 <button type="submit" class="rounded-md bg-green-800 px-4 py-2 text-sm font-medium text-white hover:bg-green-900">
                     Enregistrer le stock et les besoins
                 </button>
                 <button type="button" wire:click="calculer" class="rounded-md border border-green-800 dark:border-green-500 px-4 py-2 text-sm font-medium text-green-900 dark:text-green-300 hover:bg-green-50 dark:hover:bg-green-950">
                     Calculer
+                </button>
+                <button type="button" wire:click="valider" class="rounded-md border border-green-800 dark:border-green-500 px-4 py-2 text-sm font-medium text-green-900 dark:text-green-300 hover:bg-green-50 dark:hover:bg-green-950">
+                    Valider
                 </button>
             </div>
         @endif

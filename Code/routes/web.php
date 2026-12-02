@@ -44,6 +44,7 @@ Route::middleware('auth')->group(function () {
     Route::view('/panier/legumes', 'paniers.legumes')->middleware('can:gerer-paniers')->name('panier.legumes');
     Route::view('/panier/types', 'paniers.types')->middleware('can:gerer-paniers')->name('panier.types');
     Route::view('/paniers/periodes', 'paniers.periodes')->middleware('can:voir-paniers')->name('paniers.periodes');
+    Route::view('/paniers/historique', 'paniers.historique')->middleware('can:voir-paniers')->name('paniers.historique');
     Route::get('/paniers/periodes/{periode}', [PeriodeController::class, 'show'])
         ->middleware('can:voir-paniers')
         ->name('paniers.periodes.show');
