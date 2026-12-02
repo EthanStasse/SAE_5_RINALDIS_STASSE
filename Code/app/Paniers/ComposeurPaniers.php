@@ -4,12 +4,18 @@ namespace App\Paniers;
 
 final class ComposeurPaniers
 {
+    private const MAX_TOURS_OPTIMISATION = 10_000;
+
     /**
      * @param  list<LegumeDisponible>  $legumes
      * @param  list<TypeDemande>  $types
      */
-    public function composer(array $legumes, array $types, int $tolerancePourcent): ResultatComposition
-    {
+    public function composer(
+        array $legumes,
+        array $types,
+        int $tolerancePourcent,
+        bool $optimiser = true,
+    ): ResultatComposition {
         usort($legumes, fn (LegumeDisponible $a, LegumeDisponible $b): int => $a->id <=> $b->id);
         usort(
             $types,
@@ -125,6 +131,95 @@ final class ComposeurPaniers
                 manqueCentimes: $manqueCentimes,
                 manqueCentimesParType: $manqueCentimesParType,
             );
+        }
+
+        if ($optimiser) {
+            $toursOptimisation = 0;
+
+            foreach ($types as $type) {
+                $valeur = $valeurPanierMilliemeCentimes[$type->id];
+                $cibleMilliemeCentimes = $type->prixCibleCentimes * 1_000;
+                $maximumMilliemeCentimes = intdiv(
+                    $cibleMilliemeCentimes * (100 + $tolerancePourcent),
+                    100,
+                );
+
+                while (true) {
+                    $meilleurGain = 0;
+                    $legumeAjoute = null;
+                    $legumeRemplace = null;
+
+                    foreach ($legumes as $legume) {
+                        if ($pasDisponibles[$legume->id] < $type->nombrePaniers) {
+                            continue;
+                        }
+
+                        $gain = $legume->prixCentimes * $legume->pasMilliemes;
+
+                        if (
+                            $valeur + $gain <= $maximumMilliemeCentimes
+                            && $gain > $meilleurGain
+                        ) {
+                            $meilleurGain = $gain;
+                            $legumeAjoute = $legume;
+                            $legumeRemplace = null;
+                        }
+                    }
+
+                    foreach ($legumes as $legumeRemplaceCandidat) {
+                        if ($pasParTypeEtLegume[$type->id][$legumeRemplaceCandidat->id] < 1) {
+                            continue;
+                        }
+
+                        $valeurRetiree = $legumeRemplaceCandidat->prixCentimes
+                            * $legumeRemplaceCandidat->pasMilliemes;
+
+                        foreach ($legumes as $legumeAjouteCandidat) {
+                            if (
+                                $legumeAjouteCandidat->id === $legumeRemplaceCandidat->id
+                                || $pasDisponibles[$legumeAjouteCandidat->id] < $type->nombrePaniers
+                            ) {
+                                continue;
+                            }
+
+                            $gain = ($legumeAjouteCandidat->prixCentimes * $legumeAjouteCandidat->pasMilliemes)
+                                - $valeurRetiree;
+
+                            if (
+                                $gain <= $meilleurGain
+                                || $valeur + $gain > $maximumMilliemeCentimes
+                            ) {
+                                continue;
+                            }
+
+                            $meilleurGain = $gain;
+                            $legumeAjoute = $legumeAjouteCandidat;
+                            $legumeRemplace = $legumeRemplaceCandidat;
+                        }
+                    }
+
+                    if ($legumeAjoute === null) {
+                        break;
+                    }
+
+                    $pasDisponibles[$legumeAjoute->id] -= $type->nombrePaniers;
+                    $pasParTypeEtLegume[$type->id][$legumeAjoute->id]++;
+
+                    if ($legumeRemplace !== null) {
+                        $pasDisponibles[$legumeRemplace->id] += $type->nombrePaniers;
+                        $pasParTypeEtLegume[$type->id][$legumeRemplace->id]--;
+                    }
+
+                    $valeur += $meilleurGain;
+                    $toursOptimisation++;
+
+                    if ($toursOptimisation > self::MAX_TOURS_OPTIMISATION) {
+                        throw new \RuntimeException('La limite de tours d’optimisation des paniers a été dépassée.');
+                    }
+                }
+
+                $valeurPanierMilliemeCentimes[$type->id] = $valeur;
+            }
         }
 
         $stockRestantMilliemes = [];
