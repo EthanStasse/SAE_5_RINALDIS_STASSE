@@ -8,37 +8,23 @@ beforeEach(function () {
     $this->jardin = Structure::factory()->create();
 });
 
-describe('page Mon panier', function () {
-    it('affiche le message de panier vide à un adhérent connecté', function () {
+describe('remplacement de la page Mon panier par la gestion des périodes', function () {
+    it('refuse l’ancienne page aux adhérents', function () {
         $adherent = compteDans($this->jardin, 'adherent');
 
         $this->actingAs($adherent)
             ->get('/panier')
-            ->assertOk()
-            ->assertSee('Votre panier est vide.');
+            ->assertForbidden();
     });
 
-    it('est accessible aux administrateurs depuis le menu et la page', function () {
-        foreach (['admin-reseau', 'admin-structure'] as $role) {
-            $admin = compteDans($this->jardin, $role);
-
-            $this->actingAs($admin)
-                ->get('/accueil')
-                ->assertOk()
-                ->assertSee('/panier');
-
-            $this->get('/panier')
-                ->assertOk()
-                ->assertSee('Votre panier est vide.');
-        }
-    });
-
-    it("refuse l'accès à un compte insertion", function () {
+    it('permet à l’insertion de consulter les périodes', function () {
         $insertion = compteDans($this->jardin, 'insertion');
 
         $this->actingAs($insertion)
             ->get('/panier')
-            ->assertForbidden();
+            ->assertOk()
+            ->assertSee('Périodes de paniers')
+            ->assertDontSee('Votre panier est vide.');
     });
 
     it("refuse l'accès à un compte bénévole", function () {
