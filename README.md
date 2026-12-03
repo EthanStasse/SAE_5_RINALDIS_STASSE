@@ -11,7 +11,7 @@ Les Jardins de Cocagne sont des jardins d'insertion qui vendent des paniers de l
 
 | Module | Sujet | Responsable | État |
 | --- | --- | --- | --- |
-| A | Composition des paniers à partir du stock | Ethan STASSE | A1–A4 terminés ; A5–A7 à venir |
+| A | Composition des paniers à partir du stock | Ethan STASSE | A1–A7 terminés |
 | C | Surveillance de serre connectée (capteurs, alertes) | Damien RINALDIS | code fait, essais sur matériel en attente |
 | D | Cybersécurité : authentification des adhérents | Damien RINALDIS | fonctionnalités livrées |
 
