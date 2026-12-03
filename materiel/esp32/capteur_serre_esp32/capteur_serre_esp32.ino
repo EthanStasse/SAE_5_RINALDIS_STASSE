@@ -36,9 +36,19 @@
 #include <Wire.h>
 #include <time.h>
 #include <esp_random.h>
-#include <Adafruit_TSL2561_U.h>
 
 #include "secrets.h"  // copier secrets.exemple.h sous ce nom et le remplir
+
+// ===========================================================================
+//  CONFIGURATION DU CAPTEUR DE LUMIÈRE
+// ===========================================================================
+#define LUMIERE_TSL2561    1  // Grove - Digital Light Sensor (I2C) : luminosité en lux
+#define LUMIERE_ANALOGIQUE 2  // Grove - Light Sensor v1.2 (photorésistance) : niveau relatif en %
+#define CAPTEUR_LUMIERE LUMIERE_ANALOGIQUE
+
+#if CAPTEUR_LUMIERE == LUMIERE_TSL2561
+#include <Adafruit_TSL2561_U.h>
+#endif
 
 // ===========================================================================
 //  CONFIGURATION DU CAPTEUR DE TEMPÉRATURE ET D'HUMIDITÉ
@@ -61,6 +71,9 @@ const uint8_t PIN_SDA = 21;    // bus I2C : fil blanc des modules I2C
 const uint8_t PIN_SCL = 22;    // bus I2C : fil jaune des modules I2C
 const uint8_t PIN_LED = 25;    // Grove LED : fil jaune
 const uint8_t PIN_BUZZER = 26; // Grove Buzzer : fil jaune
+// Grove Light Sensor v1.2 : fil jaune. GPIO 34 est une entrée analogique de
+// l'ADC1, qui reste utilisable quand le Wi-Fi est actif (pas l'ADC2).
+const uint8_t PIN_LUMIERE = 34;
 
 // --- Paramètres ---------------------------------------------------------------------
 const unsigned long INTERVALLE_MIN_S = 5;
@@ -89,11 +102,13 @@ DHT dht(PIN_DHT, DHT22);
 DHT20 dht20(&Wire);
 #endif
 
+#if CAPTEUR_LUMIERE == LUMIERE_TSL2561
 // L'adresse I2C du TSL2561 dépend du module (0x29 sur le Grove Digital Light
 // Sensor) : on la détecte, puis on crée l'objet une seule fois.
 Adafruit_TSL2561_Unified *tsl2561 = nullptr;
 uint8_t adresseTsl2561 = 0;
 bool tsl2561Pret = false;
+#endif
 
 // --- Tampon des mesures à envoyer ----------------------------------------------------
 struct Mesure {
@@ -134,7 +149,9 @@ void surveillerWifi();
 bool heureConnue();
 void initialiserCapteurs();
 bool presentSurI2c(uint8_t adresse);
+#if CAPTEUR_LUMIERE == LUMIERE_TSL2561
 bool demarrerTsl2561();
+#endif
 void lireTemperatureHumidite(float &temperature, float &humidite);
 float lireLuminosite();
 void genererUuid(char *sortie);
@@ -263,8 +280,14 @@ void initialiserCapteurs() {
 #elif CAPTEUR_TEMPERATURE == TEMP_DHT20
   dht20.begin();
 #endif
+#if CAPTEUR_LUMIERE == LUMIERE_TSL2561
   tsl2561Pret = demarrerTsl2561();
   Serial.println(tsl2561Pret ? F("Capteur de lumière : OK") : F("Capteur de lumière : introuvable sur le bus I2C"));
+#elif CAPTEUR_LUMIERE == LUMIERE_ANALOGIQUE
+  analogReadResolution(12);  // 0 à 4095
+  pinMode(PIN_LUMIERE, INPUT);
+  Serial.println(F("Capteur de lumière : analogique (GPIO 34), niveau relatif en %"));
+#endif
 }
 
 bool presentSurI2c(uint8_t adresse) {
@@ -272,6 +295,7 @@ bool presentSurI2c(uint8_t adresse) {
   return Wire.endTransmission() == 0;
 }
 
+#if CAPTEUR_LUMIERE == LUMIERE_TSL2561
 bool demarrerTsl2561() {
   if (tsl2561 == nullptr) {
     const uint8_t adresses[] = {TSL2561_ADDR_LOW, TSL2561_ADDR_FLOAT, TSL2561_ADDR_HIGH};
@@ -289,6 +313,7 @@ bool demarrerTsl2561() {
   tsl2561->setIntegrationTime(TSL2561_INTEGRATIONTIME_101MS);
   return true;
 }
+#endif
 
 // NAN = grandeur non mesurée (capteur débranché ou en erreur) : envoyée en null.
 // On n'envoie jamais une fausse valeur qui pourrait déclencher une alerte à tort.
@@ -307,6 +332,16 @@ void lireTemperatureHumidite(float &temperature, float &humidite) {
 }
 
 float lireLuminosite() {
+#if CAPTEUR_LUMIERE == LUMIERE_ANALOGIQUE
+  // Moyenne de 16 lectures pour lisser le bruit de l'ADC de l'ESP32.
+  // Résultat : niveau relatif de 0 % (noir) à 100 % (très lumineux), pas des lux.
+  uint32_t somme = 0;
+  for (uint8_t i = 0; i < 16; i++) {
+    somme += analogRead(PIN_LUMIERE);
+    delay(2);
+  }
+  return (somme / 16.0f) * 100.0f / 4095.0f;
+#else
   if (!tsl2561Pret || !presentSurI2c(adresseTsl2561)) {
     tsl2561Pret = demarrerTsl2561();  // capteur rebranché ?
   }
@@ -318,6 +353,7 @@ float lireLuminosite() {
     return NAN;  // capteur saturé (lumière trop forte pour le calcul)
   }
   return evenement.light;
+#endif
 }
 
 // --- Mesure et tampon --------------------------------------------------------------------
@@ -343,7 +379,11 @@ void mesurer() {
   m.horodatage = heureConnue() ? time(nullptr) : 0;
   genererUuid(m.uuid);
 
+#if CAPTEUR_LUMIERE == LUMIERE_ANALOGIQUE
+  Serial.printf("Mesure : T=%.1f °C  H=%.1f %%  L=%.1f %%\n", m.temperature, m.humidite, m.luminosite);
+#else
   Serial.printf("Mesure : T=%.1f °C  H=%.1f %%  L=%.1f lx\n", m.temperature, m.humidite, m.luminosite);
+#endif
 
   if (isnan(m.temperature) && isnan(m.humidite) && isnan(m.luminosite)) {
     Serial.println(F("  -> aucun capteur n'a répondu, mesure ignorée"));
