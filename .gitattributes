@@ -1,0 +1,39 @@
+# Fins de ligne : LF dans le dépôt et dans les copies de travail, quel que soit
+# le système (Windows, Linux de la CI, Raspberry Pi, conteneurs Docker).
+# Git détecte lui-même le texte ; les règles ci-dessous précisent les cas connus.
+* text=auto eol=lf
+
+# Scripts lancés sur Linux (conteneurs, Raspberry Pi) : un CRLF les casserait.
+*.sh text eol=lf
+Dockerfile text eol=lf
+artisan text eol=lf
+
+# Scripts Windows : CRLF obligatoire.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binaires : ni conversion des fins de ligne, ni diff texte, ni fusion ligne à ligne.
+# Images
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+# Documents (Rendus/)
+*.pdf binary
+*.pptx binary
+*.docx binary
+*.xlsx binary
+*.odt binary
+*.odp binary
+*.ods binary
+# Polices et archives
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.eot binary
+*.zip binary
+*.gz binary

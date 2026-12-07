@@ -1,0 +1,62 @@
+name: Bogue
+description: Signaler un comportement incorrect de l'application, de la passerelle ou d'un boîtier.
+title: "[Bogue] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: portee
+    attributes:
+      label: Portée
+      description: Partie du projet concernée (portées de CONTRIBUTING.md).
+      options:
+        - paniers
+        - serre
+        - auth
+        - securite
+        - socle
+        - materiel
+        - depot
+        - ci
+        - docker
+    validations:
+      required: true
+  - type: textarea
+    id: constat
+    attributes:
+      label: Ce qui se passe
+      description: Message d'erreur, code HTTP, extrait de journal…
+    validations:
+      required: true
+  - type: textarea
+    id: attendu
+    attributes:
+      label: Ce qui devrait se passer
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Étapes pour reproduire
+      placeholder: |
+        1. Se connecter avec un compte équipe
+        2. Aller sur …
+        3. …
+    validations:
+      required: true
+  - type: input
+    id: exigence
+    attributes:
+      label: Exigence concernée
+      placeholder: EF-C-04, ENF-SEC-07… ou « aucune »
+  - type: input
+    id: environnement
+    attributes:
+      label: Environnement
+      placeholder: Docker local, recette, CI, ESP32, Raspberry Pi… et branche ou commit
+  - type: checkboxes
+    id: secrets
+    attributes:
+      label: Confidentialité
+      options:
+        - label: Je n'ai collé aucun secret (mot de passe, jeton, contenu de `.env` ou de `config.toml`)
+          required: true

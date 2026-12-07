@@ -1,0 +1,65 @@
+name: Tâche
+description: Prévoir une fonctionnalité, un test, de la documentation ou de la maintenance.
+title: "[Tâche] "
+body:
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type
+      description: Donne le préfixe de la branche et du commit (CONTRIBUTING.md).
+      options:
+        - feat
+        - fix
+        - test
+        - docs
+        - refactor
+        - perf
+        - ci
+        - build
+        - chore
+    validations:
+      required: true
+  - type: dropdown
+    id: portee
+    attributes:
+      label: Portée
+      options:
+        - paniers
+        - serre
+        - auth
+        - securite
+        - socle
+        - materiel
+        - depot
+        - ci
+        - docker
+    validations:
+      required: true
+  - type: textarea
+    id: objectif
+    attributes:
+      label: Objectif
+      description: Ce qu'il faut faire et pourquoi.
+    validations:
+      required: true
+  - type: input
+    id: exigence
+    attributes:
+      label: Exigence
+      placeholder: EF-A-06, ENF-SEC-07… ou « aucune »
+  - type: textarea
+    id: criteres
+    attributes:
+      label: Critères d'acceptation
+      description: Comment savoir que la tâche est terminée (tests attendus compris).
+      placeholder: |
+        - [ ] …
+        - [ ] Tests Pest couvrant le nouveau comportement
+    validations:
+      required: true
+  - type: input
+    id: branche
+    attributes:
+      label: Branche prévue
+      description: Format type/portee-description, une branche par tâche, deux ou trois jours au plus.
+      placeholder: feat/paniers-algo
