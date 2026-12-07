@@ -35,18 +35,18 @@ beforeEach(function () {
 
 describe('page des légumes (EF-A-01)', function () {
     it('envoie un visiteur vers la connexion', function () {
-        $this->get('/panier/legumes')->assertRedirect('/login');
+        $this->get('/paniers/legumes')->assertRedirect('/login');
     });
 
     it('refuse la page à l’insertion', function () {
         $this->actingAs(compteDans($this->a, 'insertion'))
-            ->get('/panier/legumes')
+            ->get('/paniers/legumes')
             ->assertForbidden();
     });
 
     it('permet aux administrateurs et à l’équipe de gérer les légumes', function (string $role) {
         $this->actingAs(compteDans($this->a, $role))
-            ->get('/panier/legumes')
+            ->get('/paniers/legumes')
             ->assertOk()
             ->assertSee('Ajouter un légume');
     })->with([
@@ -57,7 +57,7 @@ describe('page des légumes (EF-A-01)', function () {
 
     it('refuse la page aux bénévoles et aux adhérents', function (string $role) {
         $this->actingAs(compteDans($this->a, $role))
-            ->get('/panier/legumes')
+            ->get('/paniers/legumes')
             ->assertForbidden();
     })->with([
         'bénévole' => 'benevole',

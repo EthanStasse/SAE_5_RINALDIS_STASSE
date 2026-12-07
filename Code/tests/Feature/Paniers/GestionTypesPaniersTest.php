@@ -35,18 +35,18 @@ beforeEach(function () {
 
 describe('page des types de paniers (EF-A-02)', function () {
     it('envoie un visiteur vers la connexion', function () {
-        $this->get('/panier/types')->assertRedirect('/login');
+        $this->get('/paniers/types')->assertRedirect('/login');
     });
 
     it('refuse la page à l’insertion', function () {
         $this->actingAs(compteDans($this->a, 'insertion'))
-            ->get('/panier/types')
+            ->get('/paniers/types')
             ->assertForbidden();
     });
 
     it('permet aux administrateurs et à l’équipe de gérer les types de paniers', function (string $role) {
         $this->actingAs(compteDans($this->a, $role))
-            ->get('/panier/types')
+            ->get('/paniers/types')
             ->assertOk()
             ->assertSee('Ajouter un type de panier');
     })->with([
@@ -57,7 +57,7 @@ describe('page des types de paniers (EF-A-02)', function () {
 
     it('refuse la page aux bénévoles et aux adhérents', function (string $role) {
         $this->actingAs(compteDans($this->a, $role))
-            ->get('/panier/types')
+            ->get('/paniers/types')
             ->assertForbidden();
     })->with([
         'bénévole' => 'benevole',

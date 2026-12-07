@@ -13,7 +13,7 @@ describe('remplacement de la page Mon panier par la gestion des périodes', func
         $adherent = compteDans($this->jardin, 'adherent');
 
         $this->actingAs($adherent)
-            ->get('/panier')
+            ->get('/paniers/periodes')
             ->assertForbidden();
     });
 
@@ -21,7 +21,7 @@ describe('remplacement de la page Mon panier par la gestion des périodes', func
         $insertion = compteDans($this->jardin, 'insertion');
 
         $this->actingAs($insertion)
-            ->get('/panier')
+            ->get('/paniers/periodes')
             ->assertOk()
             ->assertSee('Périodes de paniers')
             ->assertDontSee('Votre panier est vide.');
@@ -31,11 +31,17 @@ describe('remplacement de la page Mon panier par la gestion des périodes', func
         $benevole = compteDans($this->jardin, 'benevole');
 
         $this->actingAs($benevole)
-            ->get('/panier')
+            ->get('/paniers/periodes')
             ->assertForbidden();
     });
 
     it('redirige un visiteur non connecté vers la connexion', function () {
-        $this->get('/panier')->assertRedirect('/login');
+        $this->get('/paniers/periodes')->assertRedirect('/login');
+    });
+
+    it('redirige /paniers vers la liste des périodes', function () {
+        $this->actingAs(compteDans($this->jardin, 'equipe'))
+            ->get('/paniers')
+            ->assertRedirect('/paniers/periodes');
     });
 });
