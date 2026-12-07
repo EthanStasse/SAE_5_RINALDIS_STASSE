@@ -10,6 +10,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Session\Middleware\AuthenticateSession;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -50,8 +51,11 @@ return Application::configure(basePath: dirname(__DIR__))
             before: SubstituteBindings::class,
             prepend: DefinirStructureCourante::class,
         );
+        // Le boîtier doit aussi être authentifié avant la limitation de débit,
+        // dont la clé est le boîtier (ENF-SEC-07). Sinon Laravel, qui trie les
+        // middlewares par priorité, ferait passer le throttle en premier.
         $middleware->prependToPriorityList(
-            before: SubstituteBindings::class,
+            before: ThrottleRequests::class,
             prepend: AuthentifierBoitier::class,
         );
     })
