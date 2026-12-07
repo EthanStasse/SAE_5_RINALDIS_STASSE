@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\AuthentifierBoitier;
 use App\Models\Alerte;
 use App\Models\JournalConnexion;
 use App\Models\Structure;
@@ -9,7 +10,10 @@ use App\Models\User;
 use App\Support\StructureCourante;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -33,6 +37,18 @@ class AppServiceProvider extends ServiceProvider
             ->mixedCase()
             ->numbers()
             ->symbols());
+
+        // ENF-SEC-07 : limitation de débit de l'API des boîtiers (POST /api/v1/mesures).
+        // La clé est le boîtier authentifié, pas l'adresse IP : une passerelle
+        // Raspberry Pi envoie pour plusieurs boîtiers depuis la même adresse, et
+        // un boîtier qui s'emballe ne doit pas bloquer ses voisins. En usage normal,
+        // un boîtier envoie au plus 12 mesures par minute (intervalle minimal 5 s) :
+        // 60 laisse de la marge pour vider un tampon après une coupure. Au-delà,
+        // réponse 429 avec Retry-After ; la passerelle et l'ESP32 gardent la mesure
+        // et réessaient plus tard.
+        RateLimiter::for('mesures', function (Request $request) {
+            return Limit::perMinute(60)->by('mesures-boitier:'.AuthentifierBoitier::boitier($request)->id);
+        });
 
         // EF-D-11 : journal des connexions, à partir des événements de Laravel.
         // Connexion complète : après le code 2FA pour un administrateur.

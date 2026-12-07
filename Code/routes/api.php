@@ -13,5 +13,8 @@ Route::prefix('v1')
     ->middleware(AuthentifierBoitier::class)
     ->group(function () {
         Route::get('/boitier', BoitierCourantController::class)->name('api.v1.boitier');
-        Route::post('/mesures', [MesureController::class, 'store'])->name('api.v1.mesures.store');
+        // ENF-SEC-07 : 60 mesures par minute et par boîtier (limiteur « mesures »).
+        Route::post('/mesures', [MesureController::class, 'store'])
+            ->middleware('throttle:mesures')
+            ->name('api.v1.mesures.store');
     });
