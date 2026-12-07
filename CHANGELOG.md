@@ -6,6 +6,54 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et les n
 
 ## [Non publié]
 
+## [0.2.0] - 2026-12-07
+
+Composition des paniers (module A) livrée de bout en bout, mode sombre, limitation de débit de l'API des boîtiers et mises à jour de sécurité des dépendances.
+
+### Ajouté
+
+**Paniers (module A)**
+- Gestion des légumes du Jardin : nom, prix et pas de distribution, nom unique par Jardin, suppression impossible si le légume est utilisé dans un stock (EF-A-01).
+- Gestion des types de paniers avec leur prix cible (EF-A-02).
+- Périodes de distribution à la semaine ou au mois, avec dates et tolérance de 0 à 100 % (EF-A-03, EF-A-07).
+- Saisie du stock de légumes et du nombre de paniers de chaque type pour une période (EF-A-04, EF-A-05).
+- Composition automatique des paniers jusqu'au prix cible, sans dépasser le stock (EF-A-06, EF-A-08), puis optimisation locale par échanges dans la tolérance (EF-A-09) ; 30 légumes et 5 types de paniers en moins de 10 secondes.
+- Détection d'un stock insuffisant, avec le montant manquant en euros, et refus d'une composition partielle quand les quantités ne conviennent pas (EF-A-11, US-A2).
+- Validation d'une composition avec sa date et son auteur ; une composition validée est figée, une seule par période, et le résultat est toujours recalculé côté serveur (EF-A-13, US-A3).
+- Historique des compositions validées du Jardin.
+- Jeu d'essai US-A1 pour le Jardin de Thaon (797,00 € de stock, 700,50 € de besoins).
+- Droits : gestion réservée aux administrateurs et à l'équipe, consultation pour l'insertion, accès refusé aux bénévoles et aux adhérents ; données isolées par Jardin.
+
+**Surveillance de serre (module C)**
+- Limitation de débit de `POST /api/v1/mesures` : 60 requêtes par minute et par boîtier, réponse 429 avec `Retry-After` (ENF-SEC-07).
+
+**Matériel**
+- Programme ESP32 compatible avec le capteur de lumière analogique Grove Light Sensor v1.2 (EF-C-03).
+
+**Socle**
+- Mode sombre sur toutes les pages : thème du système par défaut, bouton pour choisir clair ou sombre, choix mémorisé.
+
+**Dépôt et documentation**
+- Fichier `.gitattributes` : fins de ligne LF, fichiers binaires déclarés.
+- Modèle de pull request et modèles d'issues (bogue, tâche).
+- Document du rendu 7 (environnement de développement) et nouveau MCD.
+- README mis à jour.
+
+### Modifié
+
+**Paniers (module A)**
+- Toutes les pages des paniers sont sous `/paniers` (périodes, légumes, types, historique) ; `/paniers` mène à la liste des périodes. Les anciennes adresses `/panier`, `/panier/legumes` et `/panier/types` sont supprimées.
+
+### Sécurité
+
+**Cybersécurité (module D)**
+- Laravel 13.45, pour corriger GHSA-cq3g-fj94-c8p3.
+- Composants Symfony 7.4.25, failles signalées par `composer audit`.
+- Passkeys : `web-auth/webauthn-lib` 5.3.18, `spomky-labs/pki-framework` 1.6.4 et `spomky-labs/cbor-php` 3.5.0 (failles publiées le 05/12/2026).
+
+### Limites connues
+- Pas encore de déploiement automatique sur un serveur de recette.
+
 ## [0.1.0] - 2026-11-25
 
 Première version livrée : socle technique, cybersécurité (module D), surveillance de serre (module C, sans essai sur le matériel réel) et chaîne de production complète.
@@ -51,5 +99,6 @@ Première version livrée : socle technique, cybersécurité (module D), surveil
 - Module C : pas encore testé sur le matériel réel.
 - Pas encore de déploiement automatique sur un serveur de recette.
 
-[Non publié]: https://github.com/EthanStasse/SAE_5_RINALDIS_STASSE/compare/v0.1.0...HEAD
+[Non publié]: https://github.com/EthanStasse/SAE_5_RINALDIS_STASSE/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/EthanStasse/SAE_5_RINALDIS_STASSE/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/EthanStasse/SAE_5_RINALDIS_STASSE/releases/tag/v0.1.0
