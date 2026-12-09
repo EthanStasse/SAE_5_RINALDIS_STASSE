@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AuthentifierBoitier;
+use App\Http\Middleware\DefinirStructureApi;
 use App\Http\Middleware\DefinirStructureCourante;
 use App\Http\Middleware\EntetesSecurite;
 use App\Http\Middleware\ExigerDoubleAuthentification;
@@ -51,6 +52,8 @@ return Application::configure(basePath: dirname(__DIR__))
             before: SubstituteBindings::class,
             prepend: DefinirStructureCourante::class,
         );
+        // Même chose pour l'API utilisateurs (jeton Sanctum, en-tête X-Structure-Id).
+        $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: DefinirStructureApi::class);
         // Le boîtier doit aussi être authentifié avant la limitation de débit,
         // dont la clé est le boîtier (ENF-SEC-07). Sinon Laravel, qui trie les
         // middlewares par priorité, ferait passer le throttle en premier.
