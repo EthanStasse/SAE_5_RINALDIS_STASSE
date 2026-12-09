@@ -3,6 +3,11 @@
 use App\Http\Controllers\Api\V1\BoitierCourantController;
 use App\Http\Controllers\Api\V1\MesureController;
 use App\Http\Controllers\Api\V1\MoiController;
+use App\Http\Controllers\Api\V1\Serres\AlerteController;
+use App\Http\Controllers\Api\V1\Serres\BoitierController;
+use App\Http\Controllers\Api\V1\Serres\MesureSerreController;
+use App\Http\Controllers\Api\V1\Serres\SerreController;
+use App\Http\Controllers\Api\V1\Serres\SeuilController;
 use App\Http\Middleware\AuthentifierBoitier;
 use App\Http\Middleware\DefinirStructureApi;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -41,4 +46,23 @@ Route::prefix('v1')
     ->group(function () {
         Route::get('/moi', [MoiController::class, 'show'])->name('moi');
         Route::delete('/moi/jeton', [MoiController::class, 'revoquerJeton'])->name('moi.jeton.revoquer');
+
+        // Module C : serres, boîtiers, seuils, mesures, alertes.
+        Route::apiResource('serres', SerreController::class);
+        Route::get('/serres/{serre}/seuils', [SeuilController::class, 'show'])->name('serres.seuils.show');
+        Route::put('/serres/{serre}/seuils', [SeuilController::class, 'update'])->name('serres.seuils.update');
+        // scopeBindings : un boîtier ou une mesure d'une autre serre répond 404.
+        Route::scopeBindings()->group(function () {
+            Route::apiResource('serres.boitiers', BoitierController::class);
+            Route::post('/serres/{serre}/boitiers/{boitier}/regenerer-jeton', [BoitierController::class, 'regenererJeton'])
+                ->name('serres.boitiers.regenerer-jeton');
+            Route::post('/serres/{serre}/boitiers/{boitier}/revoquer', [BoitierController::class, 'revoquer'])
+                ->name('serres.boitiers.revoquer');
+            // Pas de POST ni de PUT : une mesure ne vient que d'un boîtier, et ne se modifie jamais.
+            Route::get('/serres/{serre}/mesures', [MesureSerreController::class, 'index'])->name('serres.mesures.index');
+            Route::delete('/serres/{serre}/mesures/{mesure}', [MesureSerreController::class, 'destroy'])
+                ->name('serres.mesures.destroy');
+        });
+        Route::get('/alertes', [AlerteController::class, 'index'])->name('alertes.index');
+        Route::get('/alertes/{alerte}', [AlerteController::class, 'show'])->name('alertes.show');
     });
