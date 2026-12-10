@@ -6,6 +6,20 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et les n
 
 ## [Non publié]
 
+## [0.3.0] - 2026-12-10
+
+### Ajouté
+
+- **API REST utilisateurs** : gestion des serres (EF-C-01), boîtiers (EF-C-02), seuils (EF-C-08), mesures (EF-C-04, EF-C-05) et alertes (EF-C-11) ; les mesures déclenchent le contrôle immédiat des seuils et actualisent la détection des capteurs muets (EF-C-09, EF-C-10).
+- **API REST paniers** : légumes, types, périodes, stock, besoins, calcul, validation côté serveur et historique des compositions (EF-A-13).
+- **API REST comptes et sécurité** : gestion des comptes et activation dans le Jardin courant (EF-D-02), structures du réseau et journal des connexions en lecture seule (EF-D-11).
+- Authentification des utilisateurs par jeton Sanctum, sélection du Jardin avec `X-Structure-Id`, permissions du site et isolation des données.
+- Documentation complète de l'API en français, avec routes, validations, réponses et exemples curl : [`Code/docs/api.md`](Code/docs/api.md).
+
+### Corrigé
+
+- Les filtres de dates des mesures et des alertes tiennent compte du fuseau horaire fourni et convertissent les dates-heures en UTC.
+
 ## [0.2.0] - 2026-12-07
 
 Composition des paniers (module A) livrée de bout en bout, mode sombre, limitation de débit de l'API des boîtiers et mises à jour de sécurité des dépendances.
@@ -99,6 +113,7 @@ Première version livrée : socle technique, cybersécurité (module D), surveil
 - Module C : pas encore testé sur le matériel réel.
 - Pas encore de déploiement automatique sur un serveur de recette.
 
-[Non publié]: https://github.com/EthanStasse/SAE_5_RINALDIS_STASSE/compare/v0.2.0...HEAD
+[Non publié]: https://github.com/EthanStasse/SAE_5_RINALDIS_STASSE/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/EthanStasse/SAE_5_RINALDIS_STASSE/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/EthanStasse/SAE_5_RINALDIS_STASSE/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/EthanStasse/SAE_5_RINALDIS_STASSE/releases/tag/v0.1.0

@@ -60,7 +60,9 @@ Mot de passe de tous les comptes : `password` (comptes locaux de démonstration)
 
 ### Essayer l'API
 
-L'API `/api/v1` utilise un jeton personnel. Depuis `Code/`, dans Git Bash :
+Consultez la [documentation complète de l'API](Code/docs/api.md) pour
+l'authentification, les routes et leurs exemples. L'API `/api/v1` utilise un
+jeton personnel. Depuis `Code/`, dans Git Bash :
 
 ```bash
 docker compose exec app php artisan api:jeton equipe.thaon@cocagne.test
@@ -93,7 +95,7 @@ Ils sont aussi lancés à chaque pull request, avec le contrôle du style, l'ana
 | Module A | Composition des paniers à partir du stock (calcul, validation, historique) | Ethan STASSE | terminé |
 | Module C | Serre connectée : capteurs, mesures, seuils, alertes par e-mail | Damien RINALDIS | terminé (application et programmes des cartes) |
 | Module D | Cybersécurité : connexion, blocage, double authentification, journal des connexions | Damien RINALDIS | terminé |
-| API REST | Les actions du site par l'API `/api/v1` : serres, paniers, comptes, structures, journal des connexions | binôme | routes terminées, documentation en cours |
+| API REST | Les actions du site par l'API `/api/v1` : serres, paniers, comptes, structures, journal des connexions | binôme | routes terminées, [documentation disponible](Code/docs/api.md) |
 
 ## Structure du dépôt
 
