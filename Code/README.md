@@ -76,11 +76,13 @@ La connexion, l'activation des comptes, la récupération du mot de passe et les
 
 ## Gestion des paniers (module A)
 
-Depuis **Panier** (`/panier`), les comptes autorisés peuvent créer une période, gérer les légumes et les types de paniers, saisir les stocks et les besoins, puis calculer une composition.
+Depuis **Panier** (`/paniers`), les comptes autorisés peuvent créer une période, gérer les légumes et les types de paniers, saisir les stocks et les besoins, puis calculer une composition.
 
 La tolérance fixe le dépassement maximal autorisé au-dessus du prix cible. Par exemple, avec une cible de 13,80 € et une tolérance de 10 %, la composition peut valoir jusqu'à 15,18 € par panier.
 
 Après vérification du résultat, un compte ayant le droit de gérer les paniers peut cliquer sur **Valider**. La composition est alors recalculée côté serveur, enregistrée avec ses quantités et prix, puis figée : une seule composition peut être validée par période. L'historique est accessible depuis la liste des périodes (**Voir l’historique des compositions**). Les comptes en lecture seule peuvent consulter les périodes et l'historique sans modifier ni valider les compositions.
+
+La [documentation de l'API REST](docs/api.md) décrit les routes `/api/v1`, leur authentification, leurs permissions et leurs exemples.
 
 ## Isolation entre Jardins : la règle à suivre
 
