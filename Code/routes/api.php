@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\BoitierCourantController;
+use App\Http\Controllers\Api\V1\Comptes\CompteController;
 use App\Http\Controllers\Api\V1\MesureController;
 use App\Http\Controllers\Api\V1\MoiController;
 use App\Http\Controllers\Api\V1\Paniers\CompositionController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\Api\V1\Serres\BoitierController;
 use App\Http\Controllers\Api\V1\Serres\MesureSerreController;
 use App\Http\Controllers\Api\V1\Serres\SerreController;
 use App\Http\Controllers\Api\V1\Serres\SeuilController;
+use App\Http\Controllers\Api\V1\Structures\StructureController;
 use App\Http\Middleware\AuthentifierBoitier;
 use App\Http\Middleware\DefinirStructureApi;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -83,4 +85,13 @@ Route::prefix('v1')
         Route::post('/periodes/{periode}/valider', [CompositionController::class, 'valider'])->name('periodes.valider');
         // Pas de POST : une composition naît de la validation d'une période.
         Route::apiResource('compositions', CompositionController::class)->except(['store']);
+
+        // Module D : comptes du Jardin courant (gerer-comptes) et Jardins du réseau (gerer-structures).
+        Route::get('/comptes', [CompteController::class, 'index'])->name('comptes.index');
+        Route::post('/comptes', [CompteController::class, 'store'])->name('comptes.store');
+        Route::get('/comptes/{compte}', [CompteController::class, 'show'])->name('comptes.show');
+        Route::patch('/comptes/{compte}', [CompteController::class, 'update'])->name('comptes.update');
+        Route::put('/comptes/{compte}/roles', [CompteController::class, 'roles'])->name('comptes.roles');
+        Route::delete('/comptes/{compte}', [CompteController::class, 'destroy'])->name('comptes.destroy');
+        Route::apiResource('structures', StructureController::class);
     });
