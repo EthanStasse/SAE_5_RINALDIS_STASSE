@@ -136,8 +136,8 @@ choisir le nombre d'éléments. Les limites sont :
 | `GET /api/v1/comptes` | 50 | 200 |
 | `GET /api/v1/journal-connexions` | 50 | 200 |
 
-Les collections de ressources renvoient `data`, `links` et `meta`. Les listes
-de comptes renvoient `data` et `meta`. Les métadonnées comprennent notamment
+Les listes paginées renvoient `data`, `links` et `meta` pour les collections
+de ressources, ou `data` et `meta` pour les comptes. Les métadonnées comprennent notamment
 `current_page`, `last_page`, `per_page` et `total`. Les filtres d'une liste sont
 conservés dans ses liens de pagination.
 
@@ -879,6 +879,556 @@ curl -H "Authorization: Bearer JETON_UTILISATEUR" \
   http://localhost:8080/api/v1/alertes/78
 ```
 
+### 4.2. Paniers
+
+Toutes les routes de cette section utilisent un jeton utilisateur et le Jardin
+choisi par `X-Structure-Id`. Les légumes et les types de paniers demandent
+`gerer-paniers` pour toutes les opérations. Les périodes, leur stock, leurs
+besoins et leur calcul demandent `voir-paniers` en lecture et `gerer-paniers`
+en écriture. L'historique des compositions demande `voir-paniers` en lecture;
+sa suppression ou sa tentative de modification demande `gerer-paniers`.
+
+#### Légumes
+
+##### `GET /api/v1/legumes`
+
+Liste les légumes du Jardin, par nom. Permission : `gerer-paniers`.
+Réponse `200`, collection JSON sous `data` :
+
+```json
+{"data":[{"id":1,"nom":"Carotte","unite":"kg","prix_unitaire":"1.80","pas":"0.100"}]}
+```
+
+Erreurs : `401`, `403`. Exemple :
+
+```bash
+curl -H "Authorization: Bearer JETON_UTILISATEUR" http://localhost:8080/api/v1/legumes
+```
+
+##### `POST /api/v1/legumes`
+
+Permission : `gerer-paniers`. Corps requis : `nom` (chaîne, maximum 100,
+unique dans le Jardin), `unite` (chaîne, maximum 20), `prix_unitaire` (nombre
+strictement positif, au plus 2 décimales) et `pas` (nombre strictement positif,
+au plus 3 décimales). Les décimales peuvent utiliser une virgule. Réponse
+`201 Created` :
+
+```json
+{"data":{"id":1,"nom":"Carotte","unite":"kg","prix_unitaire":"1.80","pas":"0.100"}}
+```
+
+Erreurs : `401`, `403`, `422` si un champ est invalide ou si le nom existe déjà.
+
+```bash
+curl -X POST http://localhost:8080/api/v1/legumes -H "Authorization: Bearer JETON_UTILISATEUR" -H "Content-Type: application/json" -d '{"nom":"Carotte","unite":"kg","prix_unitaire":"1.80","pas":"0.100"}'
+```
+
+##### `GET /api/v1/legumes/{legume}`
+
+Permission : `gerer-paniers`. `{legume}` est l'identifiant du légume.
+Réponse `200`, objet sous `data` avec les mêmes champs que la liste.
+Erreurs : `401`, `403`, `404` si le légume n'existe pas dans le Jardin courant.
+
+```bash
+curl -H "Authorization: Bearer JETON_UTILISATEUR" http://localhost:8080/api/v1/legumes/1
+```
+
+##### `PUT /api/v1/legumes/{legume}` et `PATCH /api/v1/legumes/{legume}`
+
+Permission : `gerer-paniers`. Corps : les quatre champs de création sont
+requis en `PUT`. En `PATCH`, ils sont facultatifs; les champs absents gardent
+leur valeur. Les règles de validation sont celles de `POST`. Réponse `200`,
+objet `data` mis à jour.
+
+```json
+{"data":{"id":1,"nom":"Carotte","unite":"kg","prix_unitaire":"1.80","pas":"0.100"}}
+```
+
+Erreurs : `401`, `403`, `404`, `422`.
+
+```bash
+curl -X PATCH http://localhost:8080/api/v1/legumes/1 -H "Authorization: Bearer JETON_UTILISATEUR" -H "Content-Type: application/json" -d '{"prix_unitaire":"2.00"}'
+```
+
+##### `DELETE /api/v1/legumes/{legume}`
+
+Permission : `gerer-paniers`. Pas de corps. Réponse `204 No Content`.
+Erreurs : `401`, `403`, `404`; `409` si le légume apparaît dans le stock d'une
+période ou dans une composition.
+
+```bash
+curl -X DELETE -H "Authorization: Bearer JETON_UTILISATEUR" http://localhost:8080/api/v1/legumes/1
+```
+
+#### Types de paniers
+
+##### `GET /api/v1/types-paniers`
+
+Liste les types du Jardin, par nom. Permission : `gerer-paniers`. Réponse
+`200`, collection sous `data` :
+
+```json
+{"data":[{"id":1,"nom":"Panier familial","prix_cible":"13.80"}]}
+```
+
+Erreurs : `401`, `403`.
+
+```bash
+curl -H "Authorization: Bearer JETON_UTILISATEUR" http://localhost:8080/api/v1/types-paniers
+```
+
+##### `POST /api/v1/types-paniers`
+
+Permission : `gerer-paniers`. Corps requis : `nom` (chaîne, maximum 100,
+unique dans le Jardin) et `prix_cible` (nombre strictement positif, au plus
+2 décimales; virgule acceptée). Réponse `201` :
+
+```json
+{"data":{"id":1,"nom":"Panier familial","prix_cible":"13.80"}}
+```
+
+Erreurs : `401`, `403`, `422`.
+
+```bash
+curl -X POST http://localhost:8080/api/v1/types-paniers -H "Authorization: Bearer JETON_UTILISATEUR" -H "Content-Type: application/json" -d '{"nom":"Panier familial","prix_cible":"13.80"}'
+```
+
+##### `GET /api/v1/types-paniers/{type}`
+
+Permission : `gerer-paniers`. Réponse `200`, objet `data` avec `id`, `nom` et
+`prix_cible`. Erreurs : `401`, `403`, `404` si le type n'est pas dans le Jardin.
+
+```bash
+curl -H "Authorization: Bearer JETON_UTILISATEUR" http://localhost:8080/api/v1/types-paniers/1
+```
+
+##### `PUT /api/v1/types-paniers/{type}` et `PATCH /api/v1/types-paniers/{type}`
+
+Permission : `gerer-paniers`. `PUT` exige `nom` et `prix_cible`; `PATCH`
+accepte chacun de ces champs facultativement et conserve les champs absents.
+Les règles sont celles de `POST`. Réponse `200`, objet `data` mis à jour.
+Erreurs : `401`, `403`, `404`, `422`.
+
+```bash
+curl -X PATCH http://localhost:8080/api/v1/types-paniers/1 -H "Authorization: Bearer JETON_UTILISATEUR" -H "Content-Type: application/json" -d '{"prix_cible":"14.00"}'
+```
+
+##### `DELETE /api/v1/types-paniers/{type}`
+
+Permission : `gerer-paniers`. Pas de corps. Réponse `204`. Erreurs : `401`,
+`403`, `404`; `409` si le type apparaît dans un besoin de période ou une
+composition.
+
+```bash
+curl -X DELETE -H "Authorization: Bearer JETON_UTILISATEUR" http://localhost:8080/api/v1/types-paniers/1
+```
+
+#### Périodes, stock et besoins
+
+##### `GET /api/v1/periodes`
+
+Permission : `voir-paniers`. Liste les périodes par date de début décroissante.
+Réponse `200`, collection sous `data` :
+
+```json
+{"data":[{"id":9,"type":"mois","debut":"2026-12-01","fin":"2026-12-31","tolerance_pourcent":"10.00","est_validee":false,"composition_validee_id":null}]}
+```
+
+Erreurs : `401`, `403`.
+
+```bash
+curl -H "Authorization: Bearer JETON_UTILISATEUR" http://localhost:8080/api/v1/periodes
+```
+
+##### `POST /api/v1/periodes`
+
+Permission : `gerer-paniers`. Corps : `type` (requis, `semaine` ou `mois`),
+`debut` et `fin` (requis, dates `YYYY-MM-DD`; la fin doit être égale ou
+postérieure au début), `tolerance_pourcent` (entier de 0 à 100, facultatif,
+défaut 10). Une période du même type ne peut pas commencer à la même date dans
+le Jardin. Réponse `201`, ressource sous `data`, avec les champs de la liste.
+Erreurs : `401`, `403`, `422`.
+
+```bash
+curl -X POST http://localhost:8080/api/v1/periodes -H "Authorization: Bearer JETON_UTILISATEUR" -H "Content-Type: application/json" -d '{"type":"mois","debut":"2026-12-01","fin":"2026-12-31"}'
+```
+
+##### `GET /api/v1/periodes/{periode}`
+
+Permission : `voir-paniers`. Réponse `200`, ressource `data` avec les champs
+de la liste. Erreurs : `401`, `403`, `404` si la période n'est pas dans le Jardin.
+
+```bash
+curl -H "Authorization: Bearer JETON_UTILISATEUR" http://localhost:8080/api/v1/periodes/9
+```
+
+##### `PUT /api/v1/periodes/{periode}` et `PATCH /api/v1/periodes/{periode}`
+
+Permission : `gerer-paniers`. `PUT` exige `type`, `debut`, `fin` et
+`tolerance_pourcent`. `PATCH` accepte ces champs facultativement et garde les
+valeurs absentes. Les règles sont celles de la création. Réponse `200`, période
+mise à jour sous `data`. Erreurs : `401`, `403`, `404`, `422`; `409` si la
+composition de la période est déjà validée.
+
+```bash
+curl -X PATCH http://localhost:8080/api/v1/periodes/9 -H "Authorization: Bearer JETON_UTILISATEUR" -H "Content-Type: application/json" -d '{"fin":"2027-01-02"}'
+```
+
+##### `DELETE /api/v1/periodes/{periode}`
+
+Permission : `gerer-paniers`. Supprime aussi le stock et les besoins associés.
+Pas de corps; réponse `204`. Erreurs : `401`, `403`, `404`, `409` si une
+composition, validée ou brouillon, existe.
+
+```bash
+curl -X DELETE -H "Authorization: Bearer JETON_UTILISATEUR" http://localhost:8080/api/v1/periodes/9
+```
+
+##### `GET /api/v1/periodes/{periode}/stock`
+
+Permission : `voir-paniers`. Renvoie tous les légumes du Jardin; `quantite`
+vaut `null` si aucune quantité n'est enregistrée. Réponse `200` :
+
+```json
+{"periode_id":9,"est_validee":false,"data":[{"legume_id":1,"nom":"Carotte","unite":"kg","prix_unitaire":"1.80","pas":"0.100","quantite":"12.000"}]}
+```
+
+Erreurs : `401`, `403`, `404`.
+
+```bash
+curl -H "Authorization: Bearer JETON_UTILISATEUR" http://localhost:8080/api/v1/periodes/9/stock
+```
+
+##### `PUT /api/v1/periodes/{periode}/stock`
+
+Permission : `gerer-paniers`. Corps requis: `stock`, liste pouvant être vide.
+Chaque ligne contient `legume_id` (entier distinct, existant dans ce Jardin)
+et `quantite` (nombre facultatif ou `null`, de 0 à 9 999 999.999, au plus
+3 décimales; la virgule est acceptée). Les légumes omis ne changent pas.
+Réponse `200`, même forme que `GET /stock`, reflétant les changements.
+Erreurs : `401`, `403`, `404`, `422`; `409` si la période est validée.
+
+```bash
+curl -X PUT http://localhost:8080/api/v1/periodes/9/stock -H "Authorization: Bearer JETON_UTILISATEUR" -H "Content-Type: application/json" -d '{"stock":[{"legume_id":1,"quantite":"12.000"}]}'
+```
+
+##### `GET /api/v1/periodes/{periode}/besoins`
+
+Permission : `voir-paniers`. Renvoie tous les types du Jardin; `nombre_paniers`
+vaut `null` si aucun besoin n'est enregistré. Réponse `200` :
+
+```json
+{"periode_id":9,"est_validee":false,"data":[{"type_panier_id":1,"nom":"Panier familial","prix_cible":"13.80","nombre_paniers":25}]}
+```
+
+Erreurs : `401`, `403`, `404`.
+
+```bash
+curl -H "Authorization: Bearer JETON_UTILISATEUR" http://localhost:8080/api/v1/periodes/9/besoins
+```
+
+##### `PUT /api/v1/periodes/{periode}/besoins`
+
+Permission : `gerer-paniers`. Corps requis : `besoins`, liste pouvant être
+vide. Chaque ligne contient `type_panier_id` (entier distinct, existant dans
+ce Jardin) et `nombre_paniers` (entier de 0 à 2 147 483 647, facultatif ou
+`null`). Les types omis ne changent pas; une valeur 0 ou `null` supprime le
+besoin du type concerné. Réponse `200`, même forme que `GET /besoins`.
+Erreurs : `401`, `403`, `404`, `422`; `409` si la période est validée.
+
+```bash
+curl -X PUT http://localhost:8080/api/v1/periodes/9/besoins -H "Authorization: Bearer JETON_UTILISATEUR" -H "Content-Type: application/json" -d '{"besoins":[{"type_panier_id":1,"nombre_paniers":25}]}'
+```
+
+#### Calcul et compositions
+
+##### `POST /api/v1/periodes/{periode}/calculer`
+
+Permission : `gerer-paniers`. Aucun corps. Le calcul ne sauvegarde rien.
+Réponse `200`; succès: `reussi` vaut `true`, avec `paniers`, `reste` et
+`valeur_reste`. Échec de calcul: `200` aussi, `reussi` vaut `false`, avec
+`raison_echec`, `message` et `manque`. Exemple d'échec constaté par les tests :
+
+```json
+{"periode_id":9,"reussi":false,"raison_echec":"stock_total_insuffisant","message":"il manque au moins 30,00 € de légumes","manque":"30.00","paniers":[],"reste":[],"valeur_reste":null}
+```
+
+Erreurs : `401`, `403`, `404`; `409` si la période est validée.
+
+```bash
+curl -X POST -H "Authorization: Bearer JETON_UTILISATEUR" http://localhost:8080/api/v1/periodes/9/calculer
+```
+
+##### `POST /api/v1/periodes/{periode}/valider`
+
+Permission : `gerer-paniers`. Aucun corps. Le serveur recalcule et enregistre
+la composition; aucun résultat fourni par le client n'est utilisé. Réponse
+`201 Created`, ressource sous `data` :
+
+```json
+{"data":{"id":15,"periode":{"id":9,"type":"mois","debut":"2026-12-01","fin":"2026-12-31"},"tolerance_pourcent":"10.00","validee":true,"valide_le":"2026-12-01T10:00:00+00:00","valide_par":{"id":4,"nom":"Camille"},"lignes":[]}}
+```
+
+`lignes` contient les détails calculés. Erreurs : `401`, `403`, `404`,
+`409` si déjà validée, `422` si le calcul échoue.
+
+```bash
+curl -X POST -H "Authorization: Bearer JETON_UTILISATEUR" http://localhost:8080/api/v1/periodes/9/valider
+```
+
+##### `GET /api/v1/compositions`
+
+Permission : `voir-paniers`. Filtres facultatifs : `periode_id` (entier
+supérieur à 0) et `par_page` (1 à 200, défaut 50); `page` choisit la page.
+Réponse paginée `200` avec `data`, `links` et `meta`. Les lignes ne sont pas
+incluses dans cette liste.
+
+```json
+{"data":[{"id":15,"periode":{"id":9,"type":"mois","debut":"2026-12-01","fin":"2026-12-31"},"tolerance_pourcent":"10.00","validee":true,"valide_le":"2026-12-01T10:00:00+00:00","valide_par":{"id":4,"nom":"Camille"}}],"links":{"first":"http://localhost/api/v1/compositions?page=1","last":"http://localhost/api/v1/compositions?page=1","prev":null,"next":null},"meta":{"current_page":1,"from":1,"last_page":1,"path":"http://localhost/api/v1/compositions","per_page":50,"to":1,"total":1}}
+```
+
+Erreurs : `401`, `403`, `422` si un filtre est invalide.
+
+```bash
+curl -H "Authorization: Bearer JETON_UTILISATEUR" "http://localhost:8080/api/v1/compositions?periode_id=9&par_page=50"
+```
+
+##### `GET /api/v1/compositions/{composition}`
+
+Permission : `voir-paniers`. Réponse `200`, objet `data` avec les mêmes
+champs que la liste et `lignes`, qui contient les identifiants et noms du type
+et du légume, l'unité, la quantité, le nombre de paniers, le prix cible et le
+prix unitaire figés. Erreurs : `401`, `403`, `404`.
+
+```bash
+curl -H "Authorization: Bearer JETON_UTILISATEUR" http://localhost:8080/api/v1/compositions/15
+```
+
+##### `PUT /api/v1/compositions/{composition}` et `PATCH /api/v1/compositions/{composition}`
+
+Il n'est pas possible de modifier une composition directement. Permission
+requise avant le refus : `gerer-paniers`. Réponse `409`; modifier le stock ou
+les besoins de la période, puis lancer sa validation. Erreurs : `401`, `403`,
+`404`, `409`.
+
+```bash
+curl -X PATCH -H "Authorization: Bearer JETON_UTILISATEUR" -H "Content-Type: application/json" -d '{}' http://localhost:8080/api/v1/compositions/15
+```
+
+##### `DELETE /api/v1/compositions/{composition}`
+
+Permission : `gerer-paniers`. Pas de corps. Une composition brouillon répond
+`204`; une composition validée répond `409`. Erreurs : `401`, `403`, `404`,
+`409`.
+
+```bash
+curl -X DELETE -H "Authorization: Bearer JETON_UTILISATEUR" http://localhost:8080/api/v1/compositions/15
+```
+
+Il n'existe pas de `POST /api/v1/compositions` : une composition naît
+uniquement de `POST /api/v1/periodes/{periode}/valider`; un `POST` direct
+répond `405`.
+
+### 4.3. Comptes et structures
+
+#### Comptes du Jardin
+
+Les routes des comptes exigent `gerer-comptes`. Un compte est visible dans un
+Jardin s'il y possède au moins un rôle. Les rôles attribuables sont
+`admin-structure`, `equipe`, `insertion`, `benevole` et `adherent`.
+`admin-reseau` est réservé aux comptes ayant aussi `gerer-structures`.
+
+##### `GET /api/v1/comptes`
+
+Liste les comptes du Jardin courant. Filtres : `page` et `par_page` (1 à 200,
+50 par défaut). Réponse `200`, `data` et `meta` :
+
+```json
+{"data":[{"id":4,"nom":"Camille Martin","email":"camille@cocagne.test","actif":true,"active":true,"double_authentification":false,"derniere_connexion_le":null,"roles":["admin-structure"]}],"meta":{"current_page":1,"last_page":1,"per_page":50,"total":1}}
+```
+
+Erreurs : `401`, `403`, `422` si `par_page` est invalide.
+
+```bash
+curl -H "Authorization: Bearer JETON_UTILISATEUR" "http://localhost:8080/api/v1/comptes?par_page=50&page=1"
+```
+
+##### `POST /api/v1/comptes`
+
+Crée un compte dans le Jardin et envoie un lien d'activation, sans choisir le
+mot de passe pour la personne. Permission : `gerer-comptes`. Corps requis :
+`name` (chaîne, maximum 255), `email` (adresse valide, maximum 255, unique
+parmi tous les comptes; convertie en minuscules) et `role` (un des rôles
+attribuables ci-dessus). Réponse `201` :
+
+```json
+{"data":{"id":20,"nom":"Camille Martin","email":"camille@cocagne.test","actif":true,"active":false,"double_authentification":false,"derniere_connexion_le":null,"roles":["equipe"]}}
+```
+
+Erreurs : `401`, `403`, `422` si un champ est invalide, l'adresse déjà utilisée
+ou le rôle non attribuable.
+
+```bash
+curl -X POST http://localhost:8080/api/v1/comptes -H "Authorization: Bearer JETON_UTILISATEUR" -H "Content-Type: application/json" -d '{"name":"Camille Martin","email":"camille@cocagne.test","role":"equipe"}'
+```
+
+##### `GET /api/v1/comptes/{compte}`
+
+Permission : `gerer-comptes`. Réponse `200`, objet `data` avec les champs de
+la liste. Aucun mot de passe, secret d'authentification ou jeton n'est renvoyé.
+Erreurs : `401`, `403`, `404` si le compte n'a pas de rôle dans le Jardin.
+
+```bash
+curl -H "Authorization: Bearer JETON_UTILISATEUR" http://localhost:8080/api/v1/comptes/20
+```
+
+##### `PATCH /api/v1/comptes/{compte}`
+
+Permission : `gerer-comptes`. Corps facultatif : `name` (chaîne non vide,
+maximum 255) et/ou `actif` (booléen). L'adresse e-mail ne se modifie pas par
+cette route. Réponse `200`, objet `data` mis à jour. Erreurs : `401`, `403`
+(compte partagé avec un autre Jardin ou administrateur du réseau hors de
+portée; impossible de se désactiver soi-même), `404`, `422`.
+
+```bash
+curl -X PATCH http://localhost:8080/api/v1/comptes/20 -H "Authorization: Bearer JETON_UTILISATEUR" -H "Content-Type: application/json" -d '{"name":"Camille M.","actif":true}'
+```
+
+##### `PUT /api/v1/comptes/{compte}/roles`
+
+Permission : `gerer-comptes`. Corps requis : `roles`, liste non vide de rôles
+distincts autorisés. Cette liste remplace les rôles dans le Jardin courant
+seulement. Pour retirer un compte du Jardin, utiliser `DELETE /comptes/{compte}`.
+Réponse `200`, objet `data` mis à jour. Erreurs : `401`, `403` (ses propres
+rôles ou compte hors de portée), `404`, `422`.
+
+```bash
+curl -X PUT http://localhost:8080/api/v1/comptes/20/roles -H "Authorization: Bearer JETON_UTILISATEUR" -H "Content-Type: application/json" -d '{"roles":["equipe","adherent"]}'
+```
+
+##### `DELETE /api/v1/comptes/{compte}`
+
+Permission : `gerer-comptes`. Pas de corps. Retire les rôles du compte dans
+le Jardin courant, sans supprimer le compte de la base. Si le compte n'a plus
+de Jardin, il est désactivé et ses jetons API sont révoqués. Réponse `204`.
+Erreurs : `401`, `403` (impossible de se retirer soi-même ou de retirer un
+compte hors de portée), `404`.
+
+```bash
+curl -X DELETE -H "Authorization: Bearer JETON_UTILISATEUR" http://localhost:8080/api/v1/comptes/20
+```
+
+#### Jardins du réseau
+
+Toutes les routes des structures demandent `gerer-structures`; cette permission
+est réservée à l'administration du réseau. Ces routes concernent tous les
+Jardins, quel que soit `X-Structure-Id`.
+
+##### `GET /api/v1/structures`
+
+Liste les Jardins par nom commercial. Réponse `200`, collection de ressources sous `data` :
+
+```json
+{"data":[{"id":2,"nom_commercial":"Jardin de Cocagne","raison_sociale":null,"siege_social":null,"adresse_gestion":null,"telephone":null,"email":null,"contact_nom":null,"site_web":null,"siret":null,"assujettie_tva":false,"modules_actifs":["serres"],"actif":true,"bic_renseigne":false,"iban_renseigne":false,"ics_renseigne":false,"cree_le":"2026-12-01T10:00:00+00:00","modifie_le":"2026-12-01T10:00:00+00:00"}]}
+```
+
+Erreurs : `401`, `403`.
+
+```bash
+curl -H "Authorization: Bearer JETON_ADMIN_RESEAU" http://localhost:8080/api/v1/structures
+```
+
+##### `POST /api/v1/structures`
+
+Corps requis : `nom_commercial` (chaîne, maximum 255). Les champs facultatifs
+`raison_sociale`, `siege_social`, `adresse_gestion`, `contact_nom` (chaînes,
+maximum 255), `telephone` (chaîne, maximum 20), `email` (adresse valide,
+maximum 255), `site_web` (URL valide, maximum 255), `siret` (14 chiffres),
+`bic` (BIC de 8 ou 11 caractères), `iban` et `ics` (formats vérifiés par
+l'API) acceptent `null`. `assujettie_tva` et `actif`, s'ils sont envoyés,
+doivent être des booléens. `modules_actifs` accepte `null` ou une liste de
+chaînes distinctes, maximum 50 caractères par élément. Les espaces sont
+retirés des coordonnées et du SIRET; BIC, IBAN et ICS sont convertis en
+majuscules. Réponse `201` avec la ressource `data`; les valeurs bancaires ne
+sont pas renvoyées.
+
+```json
+{"data":{"id":2,"nom_commercial":"Jardin de Cocagne","raison_sociale":null,"siege_social":null,"adresse_gestion":null,"telephone":null,"email":null,"contact_nom":null,"site_web":null,"siret":"12345678900012","assujettie_tva":false,"modules_actifs":["serres"],"actif":true,"bic_renseigne":true,"iban_renseigne":false,"ics_renseigne":false,"cree_le":"2026-12-01T10:00:00+00:00","modifie_le":"2026-12-01T10:00:00+00:00"}}
+```
+
+Erreurs : `401`, `403`, `422`.
+
+```bash
+curl -X POST http://localhost:8080/api/v1/structures -H "Authorization: Bearer JETON_ADMIN_RESEAU" -H "Content-Type: application/json" -d '{"nom_commercial":"Jardin de Cocagne","modules_actifs":["serres"]}'
+```
+
+##### `GET /api/v1/structures/{structure}`
+
+Réponse `200`, ressource `data` avec les champs de la liste.
+Erreurs : `401`, `403`, `404`.
+
+```bash
+curl -H "Authorization: Bearer JETON_ADMIN_RESEAU" http://localhost:8080/api/v1/structures/2
+```
+
+##### `PUT /api/v1/structures/{structure}` et `PATCH /api/v1/structures/{structure}`
+
+Les deux méthodes acceptent les champs de création. `nom_commercial` est
+requis en `PUT`; en `PATCH`, il est facultatif. Les autres champs sont
+facultatifs; seuls les champs envoyés sont modifiés. Envoyer `null` efface un
+champ nullable. La réponse `200` est la ressource `data` mise à jour.
+Erreurs : `401`, `403`, `404`, `422`.
+
+```bash
+curl -X PATCH http://localhost:8080/api/v1/structures/2 -H "Authorization: Bearer JETON_ADMIN_RESEAU" -H "Content-Type: application/json" -d '{"telephone":"03 29 00 00 00","actif":false}'
+```
+
+##### `DELETE /api/v1/structures/{structure}`
+
+Pas de corps. Un Jardin vide peut être supprimé (`204`). Réponse `409` si le
+Jardin a des comptes ou des données métier; désactivez-le plutôt.
+Erreurs : `401`, `403`, `404`, `409`.
+
+```bash
+curl -X DELETE -H "Authorization: Bearer JETON_ADMIN_RESEAU" http://localhost:8080/api/v1/structures/2
+```
+
+### 4.4. Journal des connexions
+
+Les deux routes demandent la permission `voir-audit`. Un administrateur de
+Jardin ne voit que les lignes des comptes ayant un rôle dans le Jardin
+courant. Un administrateur du réseau voit le journal complet, y compris les
+connexions d'adresses inconnues.
+
+#### `GET /api/v1/journal-connexions`
+
+Filtres facultatifs : `evenement` (`connexion_reussie`, `connexion_echouee`
+ou `compte_bloque`), `compte_id` (entier supérieur à 0), `ip` (adresse IP),
+`du` et `au` (dates ou dates-heures ISO 8601), `page` et `par_page` (1 à 200,
+50 par défaut). `au` fourni comme date seule inclut toute cette journée.
+Réponse `200`, collection paginée `data`, `links` et `meta` :
+
+```json
+{"data":[{"id":30,"evenement":"connexion_reussie","evenement_libelle":"Connexion réussie","ip":"203.0.113.9","date":"2026-12-01T10:00:00+00:00","compte":{"id":4,"nom":"Camille Martin","email":"camille@cocagne.test"}}],"links":{"first":"http://localhost/api/v1/journal-connexions?page=1","last":"http://localhost/api/v1/journal-connexions?page=1","prev":null,"next":null},"meta":{"current_page":1,"from":1,"last_page":1,"path":"http://localhost/api/v1/journal-connexions","per_page":50,"to":1,"total":1}}
+```
+
+`compte` vaut `null` quand l'adresse est inconnue ou que le compte a été
+supprimé. Erreurs : `401`, `403`, `422` si un filtre est invalide.
+
+```bash
+curl -H "Authorization: Bearer JETON_UTILISATEUR" "http://localhost:8080/api/v1/journal-connexions?evenement=connexion_reussie&du=2026-12-01&au=2026-12-02&par_page=50"
+```
+
+#### `GET /api/v1/journal-connexions/{ligne}`
+
+Permission : `voir-audit`. Réponse `200`, objet sous `data` avec les champs
+d'une ligne de la liste. Erreurs : `401`, `403`, `404` si la ligne est hors
+du périmètre visible ou inconnue.
+
+```bash
+curl -H "Authorization: Bearer JETON_UTILISATEUR" http://localhost:8080/api/v1/journal-connexions/30
+```
+
 ### 4.5. API des boîtiers
 
 Ces routes n'acceptent que le jeton du boîtier dans
@@ -955,6 +1505,27 @@ curl -X POST http://localhost:8080/api/v1/mesures \
 
 Les routes de mesure sont destinées à l'envoi par les boîtiers. Il n'existe pas
 de route utilisateurs pour créer ou modifier une mesure.
+
+## 5. Exceptions au CRUD
+
+- Le journal des connexions est en lecture seule. Il n'existe aucune route
+  d'écriture.
+- Une composition est créée par la validation d'une période. Sa composition
+  validée, les prix et les quantités deviennent un historique figé.
+- Une période validée ne peut plus être modifiée ou supprimée, et son stock et
+  ses besoins sont également figés.
+- Les mesures sont créées par les boîtiers seulement. Elles ne sont jamais
+  modifiables. L'API utilisateurs permet leur suppression avec
+  `parametrer-structure`.
+- Une serre qui contient un boîtier ne peut pas être supprimée. Révoquer le
+  boîtier ne le détache pas de la serre.
+- Les légumes utilisés dans le stock ou une composition et les types de paniers
+  utilisés dans les besoins ou une composition ne peuvent pas être supprimés.
+- Une structure ne peut être supprimée que si elle n'a ni compte ni donnée
+  métier. Pour conserver son historique, désactivez-la.
+- Un compte n'est pas supprimé de la base par `DELETE /comptes/{compte}` :
+  l'opération le retire du Jardin courant. S'il n'a plus de Jardin, le compte
+  est désactivé et ses jetons sont révoqués.
 
 ## 6. Sécurité
 
