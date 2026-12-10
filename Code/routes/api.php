@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\Paniers\LegumeController;
 use App\Http\Controllers\Api\V1\Paniers\PeriodeController;
 use App\Http\Controllers\Api\V1\Paniers\StockBesoinsController;
 use App\Http\Controllers\Api\V1\Paniers\TypePanierController;
+use App\Http\Controllers\Api\V1\Securite\JournalConnexionController;
 use App\Http\Controllers\Api\V1\Serres\AlerteController;
 use App\Http\Controllers\Api\V1\Serres\BoitierController;
 use App\Http\Controllers\Api\V1\Serres\MesureSerreController;
@@ -94,4 +95,7 @@ Route::prefix('v1')
         Route::put('/comptes/{compte}/roles', [CompteController::class, 'roles'])->name('comptes.roles');
         Route::delete('/comptes/{compte}', [CompteController::class, 'destroy'])->name('comptes.destroy');
         Route::apiResource('structures', StructureController::class);
+        // EF-D-11 : journal des connexions (voir-audit), en lecture seule : aucune route d'écriture.
+        Route::get('/journal-connexions', [JournalConnexionController::class, 'index'])->name('journal-connexions.index');
+        Route::get('/journal-connexions/{ligne}', [JournalConnexionController::class, 'show'])->name('journal-connexions.show');
     });
