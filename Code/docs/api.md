@@ -65,6 +65,29 @@ curl -H "Authorization: Bearer VOTRE_JETON" \
 
 Une session ouverte sur le site ne remplace pas le jeton.
 
+#### `GET /api/v1/moi`
+
+Renvoie le compte associé au jeton, ses structures et ses rôles dans chacune,
+le Jardin courant et les permissions dans ce Jardin. Réponse `200`, sans
+enveloppe `data` :
+
+```json
+{
+  "id": 5,
+  "nom": "Camille Martin",
+  "email": "camille@cocagne.test",
+  "structure_courante": 2,
+  "structures": [
+    {"id": 2, "nom": "Jardin A", "roles": ["equipe"]}
+  ],
+  "permissions": ["gerer-paniers", "gerer-seuils", "voir-paniers", "voir-serres"]
+}
+```
+
+Erreurs : `401` si le jeton est absent, inconnu ou expiré, `403` si le compte
+n'a pas de Jardin accessible ou si l'identifiant de `X-Structure-Id` est
+invalide. Un administrateur sans double authentification reçoit aussi `403`.
+
 ### Révoquer un jeton
 
 Pour révoquer un jeton par son nom :
@@ -80,7 +103,13 @@ php artisan api:revoquer-jeton equipe.thaon@cocagne.test
 ```
 
 L'endpoint `DELETE /api/v1/moi/jeton` révoque uniquement le jeton qui a servi à
-la requête. Les autres jetons du compte restent valides.
+la requête. Les autres jetons du compte restent valides. Il répond `204 No
+Content` sans corps; erreurs possibles : `401` si le jeton est invalide.
+
+```bash
+curl -X DELETE -H "Authorization: Bearer VOTRE_JETON" \
+  http://localhost:8080/api/v1/moi/jeton
+```
 
 ### Expiration
 
