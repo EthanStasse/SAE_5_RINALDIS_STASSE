@@ -25,7 +25,7 @@ class AlerteController extends Controller
             ->when($etat === 'fermees', fn ($q) => $q->whereNotNull('fin_le'))
             ->when($request->validated('serre_id'), fn ($q, $id) => $q->where('serre_id', (int) $id))
             ->when($request->validated('type'), fn ($q, $type) => $q->where('type', $type))
-            ->when($request->validated('du'), fn ($q, $du) => $q->where('debut_le', '>=', Carbon::parse($du)))
+            ->when($request->validated('du'), fn ($q, $du) => $q->where('debut_le', '>=', Carbon::parse($du)->utc()))
             ->when($request->validated('au'), fn ($q, $au) => $q->where('debut_le', '<=', MesureSerreController::finDe($au)))
             ->orderByDesc('debut_le')
             ->orderByDesc('id');
