@@ -25,6 +25,9 @@ Route::middleware('auth')->group(function () {
     // EF-D-14 : page adhérent minimale (coordonnées, changement de mot de passe).
     Route::view('/mon-compte', 'compte.mon-compte')->name('mon-compte');
 
+    // Préférences personnelles : thème clair ou sombre, déconnexion.
+    Route::view('/parametres', 'parametres')->name('parametres');
+
     // EF-D-02 : création d'un compte par l'équipe (lien d'activation par e-mail).
     Route::get('/comptes/nouveau', [CompteController::class, 'create'])
         ->middleware('can:gerer-comptes')

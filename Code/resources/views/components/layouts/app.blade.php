@@ -32,11 +32,10 @@
                     @endcan
 
                                     @can('voir-audit')
-                                                        @can('gerer-comptes')
-                        <a href="{{ route('comptes.create') }}" @class(['text-sm hover:text-green-800 dark:hover:text-green-300', 'font-semibold text-green-800 dark:text-green-400' => request()->routeIs('comptes.*')])>Créer un compte</a>
-                    @endcan
                         <a href="{{ route('journal-connexions') }}" @class(['text-sm hover:text-green-800 dark:hover:text-green-300', 'font-semibold text-green-800 dark:text-green-400' => request()->routeIs('journal-connexions')])>Journal des connexions</a>
                     @endcan
+
+                    <a href="{{ route('parametres') }}" @class(['text-sm hover:text-green-800 dark:hover:text-green-300', 'font-semibold text-green-800 dark:text-green-400' => request()->routeIs('parametres')])>Paramètres</a>
                 </nav>
 
                 <div class="flex flex-wrap items-center gap-4 text-sm">
@@ -47,29 +46,10 @@
                     <a href="{{ route('mon-compte') }}" class="hover:text-green-800 dark:hover:text-green-300" title="Mon compte">
                         {{ auth()->user()->name }} · <span class="underline">Mon compte</span>
                     </a>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="text-stone-600 dark:text-stone-400 underline hover:text-stone-900 dark:hover:text-stone-100">Se déconnecter</button>
-                    </form>
                 </div>
             </div>
         </header>
     @endauth
-
-    {{-- Bouton lune / soleil : bascule entre le thème clair et le thème sombre. --}}
-    <button type="button" data-bascule-theme aria-pressed="false" title="Changer de thème"
-            class="fixed bottom-4 right-4 z-50 rounded-full border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 p-3 text-stone-700 dark:text-stone-200 shadow-md hover:bg-stone-100 dark:hover:bg-stone-800 focus:outline-none focus:ring-2 focus:ring-green-700">
-        <span class="sr-only" data-libelle-theme>Activer le mode sombre</span>
-        {{-- Lune : affichée en thème clair --}}
-        <svg class="h-5 w-5 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
-        </svg>
-        {{-- Soleil : affiché en thème sombre --}}
-        <svg class="hidden h-5 w-5 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-        </svg>
-    </button>
 
     <main class="mx-auto max-w-6xl px-4 py-8">
         {{ $slot }}
