@@ -3,18 +3,16 @@
         <h1 class="page-title">Périodes de paniers</h1>
     </div>
 
-    @if ($peutGerer)
-        <nav class="flex flex-wrap gap-3" aria-label="Gestion des paniers">
+    <nav class="flex flex-wrap items-center gap-3" aria-label="Gestion des paniers">
+        @if ($peutGerer)
             <a href="{{ route('paniers.legumes') }}" class="btn btn-secondary">Gérer les légumes</a>
             <a href="{{ route('paniers.types') }}" class="btn btn-secondary">Gérer les types de paniers</a>
-        </nav>
-    @endif
+        @endif
 
-    @can('voir-paniers')
-        <a href="{{ route('paniers.historique') }}" class="link-content text-sm">
-            Voir l’historique des compositions
-        </a>
-    @endcan
+        @can('voir-paniers')
+            <a href="{{ route('paniers.historique') }}" class="btn btn-secondary">Voir l’historique des compositions</a>
+        @endcan
+    </nav>
 
     @if ($confirmation)
         <p class="alert alert-success" role="status">{{ $confirmation }}</p>
@@ -27,7 +25,7 @@
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                     <label for="type" class="field-label">Type de période</label>
-                    <select id="type" wire:model="type" required class="field-input mt-1">
+                    <select id="type" wire:model.live="type" required class="field-input mt-1">
                         <option value="semaine">Semaine</option>
                         <option value="mois">Mois</option>
                     </select>
@@ -47,7 +45,7 @@
 
                 <div>
                     <label for="debut" class="field-label">Date de début</label>
-                    <input id="debut" type="date" wire:model="debut" required class="field-input mt-1">
+                    <input id="debut" type="date" wire:model.live="debut" required class="field-input mt-1">
                     @error('debut')
                         <p class="mt-1 text-sm text-[var(--danger-text)]" role="alert">{{ $message }}</p>
                     @enderror
@@ -55,7 +53,10 @@
 
                 <div>
                     <label for="fin" class="field-label">Date de fin</label>
-                    <input id="fin" type="date" wire:model="fin" required class="field-input mt-1">
+                    <input id="fin" type="date" wire:model="fin" readonly
+                           title="Calculée automatiquement selon le type et la date de début"
+                           class="field-input mt-1 readonly:bg-[var(--surface-soft)] readonly:text-[var(--text-muted)]">
+                    <p class="mt-1 text-xs text-[var(--text-muted)]">Calculée automatiquement selon le type et la date de début.</p>
                     @error('fin')
                         <p class="mt-1 text-sm text-[var(--danger-text)]" role="alert">{{ $message }}</p>
                     @enderror

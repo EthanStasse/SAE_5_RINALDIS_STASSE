@@ -4,6 +4,8 @@ namespace App\Livewire\Paniers;
 
 use App\Models\Periode;
 use App\Support\StructureCourante;
+use Carbon\Carbon;
+use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
@@ -25,6 +27,48 @@ class ListePeriodes extends Component
         $this->authorize('voir-paniers');
         $this->debut = now()->startOfMonth()->toDateString();
         $this->fin = now()->endOfMonth()->toDateString();
+    }
+
+    /** Au changement de type : les dates recouvrent la période de la date de début. */
+    public function updatedType(): void
+    {
+        $this->recalculerDates();
+    }
+
+    /** Au changement de début : calage sur le début de période, fin recalculée. */
+    public function updatedDebut(): void
+    {
+        $this->recalculerDates();
+    }
+
+    /**
+     * Recalcule début et fin pour couvrir exactement la période (semaine du lundi
+     * au dimanche, ou mois entier) à partir de la date de début saisie.
+     */
+    private function recalculerDates(): void
+    {
+        try {
+            $date = Carbon::createFromFormat('Y-m-d', $this->debut);
+        } catch (\Exception) {
+            return; // saisie incomplète : on ne recalcule rien
+        }
+
+        $this->debut = $this->debutDePeriode($date)->toDateString();
+        $this->fin = $this->finDePeriode($date)->toDateString();
+    }
+
+    private function debutDePeriode(Carbon $date): Carbon
+    {
+        return $this->type === 'semaine'
+            ? $date->copy()->startOfWeek(Carbon::MONDAY)
+            : $date->copy()->startOfMonth();
+    }
+
+    private function finDePeriode(Carbon $date): Carbon
+    {
+        return $this->type === 'semaine'
+            ? $date->copy()->endOfWeek(Carbon::SUNDAY)
+            : $date->copy()->endOfMonth();
     }
 
     public function creer(): void
@@ -56,8 +100,28 @@ class ListePeriodes extends Component
                 Rule::unique('periodes', 'debut')
                     ->where('structure_id', app(StructureCourante::class)->id())
                     ->where('type', $this->type),
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    $date = Carbon::parse((string) $value);
+                    if (! $date->isSameDay($this->debutDePeriode($date))) {
+                        $fail($this->type === 'semaine'
+                            ? 'Pour une période hebdomadaire, la date de début doit être un lundi.'
+                            : 'Pour une période mensuelle, la date de début doit être le premier jour du mois.');
+                    }
+                },
             ],
-            'fin' => ['required', 'date_format:Y-m-d', 'after_or_equal:debut'],
+            'fin' => [
+                'required',
+                'date_format:Y-m-d',
+                'after_or_equal:debut',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    $debut = Carbon::parse($this->debut);
+                    if (! Carbon::parse((string) $value)->isSameDay($this->finDePeriode($debut))) {
+                        $fail($this->type === 'semaine'
+                            ? 'Pour une période hebdomadaire, la date de fin doit être le dimanche de la semaine du début.'
+                            : 'Pour une période mensuelle, la date de fin doit être le dernier jour du mois du début.');
+                    }
+                },
+            ],
             'tolerancePourcent' => ['required', 'integer', 'between:0,100'],
         ];
     }
