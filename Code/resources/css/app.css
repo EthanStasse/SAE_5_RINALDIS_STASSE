@@ -21,7 +21,325 @@
    natives suivent le thème choisi. */
 :root {
     color-scheme: light;
+
+    /* Jetons sémantiques : une seule source de vérité pour les composants.
+       Le vert Cocagne (green-800) reste la couleur d'accent. */
+    --surface-page: #fafaf9;        /* stone-50  : fond de page */
+    --surface: #ffffff;             /* cartes, tableaux, header */
+    --surface-soft: #f5f5f4;        /* stone-100 : en-têtes de tableau, survols */
+    --surface-input: #ffffff;
+    --border: #e7e5e4;              /* stone-200 */
+    --border-strong: #d6d3d1;       /* stone-300 */
+    --text: #292524;                /* stone-800 */
+    --text-muted: #57534e;          /* stone-600 */
+    --text-faint: #79716b;
+
+    --accent: #166534;              /* green-800 */
+    --accent-strong: #14532d;       /* green-900 */
+    --accent-contrast: #ffffff;
+    --accent-soft: #f0fdf4;         /* green-50  : fond léger au survol */
+    --accent-text-soft: #166534;    /* liens sur fond clair */
+
+    --danger: #b91c1c;              /* red-700 */
+    --danger-strong: #991b1b;       /* red-800 */
+    --danger-soft: #fef2f2;         /* red-50 */
+    --danger-text: #b91c1c;
+
+    --warn-text: #92400e;           /* amber-800 */
+    --warn-soft: #fffbeb;           /* amber-50 */
+
+    --row-hover: #f5f5f4;
+    --focus-ring: #166534;
 }
+
 :root.dark {
     color-scheme: dark;
+
+    --surface-page: #0c0a09;        /* stone-950 */
+    --surface: #1c1917;             /* stone-900 */
+    --surface-soft: #292524;        /* stone-800 */
+    --surface-input: #292524;
+    --border: #44403c;              /* stone-700 */
+    --border-strong: #57534e;       /* stone-600 */
+    --text: #f5f5f4;                /* stone-100 */
+    --text-muted: #a8a29e;          /* stone-400 */
+    --text-faint: #78716c;
+
+    --accent: #4ade80;              /* green-400 */
+    --accent-strong: #86efac;       /* green-300 */
+    --accent-contrast: #052e16;     /* green-950 : texte sur accent clair */
+    --accent-soft: rgba(74, 222, 128, 0.12);
+    --accent-text-soft: #4ade80;
+
+    --danger: #f87171;              /* red-400 */
+    --danger-strong: #fca5a5;       /* red-300 */
+    --danger-soft: rgba(248, 113, 113, 0.14);
+    --danger-text: #f87171;
+
+    --warn-text: #fcd34d;           /* amber-300 */
+    --warn-soft: rgba(252, 211, 77, 0.12);
+
+    --row-hover: rgba(255, 255, 255, 0.04);
+    --focus-ring: #4ade80;
+}
+
+/* Focus clavier visible partout (les clics souris n'affichent rien). */
+:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+@layer base {
+    body {
+        background-color: var(--surface-page);
+        color: var(--text);
+    }
+}
+
+@layer components {
+    /* ---------- Typographie ---------- */
+    .page-title {
+        font-size: 1.5rem;
+        line-height: 2rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        color: var(--text);
+    }
+
+    .section-title {
+        font-size: 1.125rem;
+        line-height: 1.75rem;
+        font-weight: 600;
+        color: var(--text);
+    }
+
+    .text-secondary {
+        color: var(--text-muted);
+    }
+
+    /* ---------- Cartes et blocs ---------- */
+    .card {
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 0.75rem;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+    }
+
+    /* Bandeaux de statut (confirmation, erreur). */
+    .alert {
+        border-radius: 0.375rem;
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+    }
+    .alert-success {
+        background-color: var(--accent-soft);
+        color: var(--accent);
+    }
+    .alert-danger {
+        background-color: var(--danger-soft);
+        color: var(--danger-text);
+    }
+
+    /* ---------- Boutons ---------- */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.375rem;
+        border-radius: 0.375rem;
+        border: 1px solid transparent;
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        line-height: 1.25rem;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+    .btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+
+    .btn-primary {
+        background-color: var(--accent);
+        color: var(--accent-contrast);
+    }
+    .btn-primary:hover:not(:disabled) {
+        background-color: var(--accent-strong);
+    }
+
+    .btn-secondary {
+        background-color: var(--surface);
+        border-color: var(--border-strong);
+        color: var(--text);
+    }
+    .btn-secondary:hover:not(:disabled) {
+        background-color: var(--surface-soft);
+    }
+
+    .btn-danger {
+        background-color: var(--surface);
+        border-color: var(--danger);
+        color: var(--danger-text);
+    }
+    .btn-danger:hover:not(:disabled) {
+        background-color: var(--danger-soft);
+    }
+
+    /* Lien d'action discret dans les tableaux (Seuils, Boîtiers, Modifier,
+       Supprimer...) : pas de soulignement, fond léger au survol. */
+    .action-link {
+        display: inline-block;
+        border-radius: 0.25rem;
+        padding: 0.125rem 0.375rem;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: var(--accent-text-soft);
+        text-decoration: none;
+    }
+    .action-link:hover {
+        background-color: var(--accent-soft);
+        text-decoration: none;
+    }
+    .action-link-danger {
+        color: var(--danger-text);
+    }
+    .action-link-danger:hover {
+        background-color: var(--danger-soft);
+    }
+
+    /* Lien de contenu (nom de serre...) : souligné seulement au survol. */
+    .link-content {
+        color: var(--accent-text-soft);
+        text-decoration: none;
+        font-weight: 500;
+    }
+    .link-content:hover {
+        text-decoration: underline;
+        color: var(--accent-strong);
+    }
+
+    /* ---------- Badges ---------- */
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        border-radius: 9999px;
+        padding: 0.125rem 0.625rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+        line-height: 1.1rem;
+        white-space: nowrap;
+    }
+    .badge-accent {
+        background-color: var(--accent-soft);
+        color: var(--accent);
+    }
+    .badge-danger {
+        background-color: var(--danger-soft);
+        color: var(--danger-text);
+    }
+    .badge-warn {
+        background-color: var(--warn-soft);
+        color: var(--warn-text);
+    }
+    .badge-neutral {
+        background-color: var(--surface-soft);
+        color: var(--text-muted);
+    }
+
+    /* ---------- Formulaires ---------- */
+    .field-label {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text);
+    }
+
+    .field-input {
+        width: 100%;
+        border-radius: 0.375rem;
+        border: 1px solid var(--border-strong);
+        background-color: var(--surface-input);
+        color: var(--text);
+        padding: 0.5rem 0.75rem;
+        font-size: 0.875rem;
+    }
+    .field-input:focus {
+        outline: none;
+        border-color: var(--focus-ring);
+        box-shadow: 0 0 0 1px var(--focus-ring);
+    }
+    .field-input::placeholder {
+        color: var(--text-faint);
+    }
+
+    /* ---------- Tableaux de données ---------- */
+    .data-table {
+        width: 100%;
+        text-align: left;
+        font-size: 0.875rem;
+        border-collapse: collapse;
+    }
+    .data-table thead th {
+        padding: 0.5rem 1rem;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        background-color: var(--surface-soft);
+        border-bottom: 1px solid var(--border);
+    }
+    .data-table tbody td,
+    .data-table tbody th {
+        padding: 0.625rem 1rem;
+        border-top: 1px solid var(--border);
+        vertical-align: middle;
+    }
+    .data-table tbody tr:first-child td,
+    .data-table tbody tr:first-child th {
+        border-top: none;
+    }
+    .data-table tbody tr:hover {
+        background-color: var(--row-hover);
+    }
+
+    /* Colonne numérique : alignée à droite, chiffres alignés. */
+    .num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* État vide d'un tableau ou d'une liste. */
+    .empty-state {
+        padding: 2rem 1rem;
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 0.875rem;
+    }
+
+    /* ---------- Navigation ---------- */
+    .nav-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.25rem 0.625rem;
+        border-radius: 0.375rem;
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        white-space: nowrap;
+    }
+    .nav-link:hover {
+        color: var(--accent);
+        background-color: var(--accent-soft);
+    }
+    /* Lien actif : fond léger + bordure basse d'accent. */
+    .nav-link[aria-current='page'] {
+        color: var(--accent);
+        font-weight: 600;
+        background-color: var(--accent-soft);
+        box-shadow: inset 0 -2px 0 0 var(--accent);
+    }
 }
